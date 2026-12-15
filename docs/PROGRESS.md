@@ -16,7 +16,7 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ✅ (48/48 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
 | 8 | Reports & recurring reminders | ✅ (53/53 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
 | 9 | Security: PIN, biometric, lock lifecycle, Keystore | ✅ (58/58 JVM unit tests verified; merged manifest verified offline; UI/DB tests compiled) |
-| 10 | Encrypted backup & restore | ⬜ — open decisions OD-017 (container format & crypto params), OD-018 (replace vs merge) |
+| 10 | Encrypted backup & restore | ✅ (66/66 JVM unit tests verified; merged manifest verified offline; DB rollback & UI tests compiled) |
 | 11 | QA & release | ⬜ |
 
 ---
@@ -290,3 +290,32 @@ Phase 9 — Security & Onboarding (first-launch local setup flow, PIN unlock scr
 
 ### Next phase
 Phase 10 — Encrypted Local Backup & Restore (SAF user-selected export/import, password-based KDF separate from app PIN, AES-256-GCM authenticated encryption, versioned manifest + receipt image archiving, integrity validation, and atomic restore with rollback on failure).
+
+---
+
+## 2026-12-15 — Phase 10 (Encrypted local backup & restore)
+
+### Owner decisions resolved
+- Approved recommended defaults for OD-017 (`.gastosph` container with versioned AAD-bound binary header + PBKDF2-HMAC-SHA256 210k iterations + AES-256-GCM over ZIP containing `manifest.json`, `data.json`, and SHA-256-verified receipt images; backup password ≥ 8 chars separate from app PIN) and OD-018 (replace-only atomic restore after explicit user warning).
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `core/backup/BackupCryptoContainer.kt` | Portable `.gastosph` binary container with magic/version/KDF header bound as GCM AAD, PBKDF2-HMAC-SHA256 key derivation, and AES-256-GCM authenticated encryption/decryption |
+| `data/backup/BackupModels.kt`, `BackupJsonCodec.kt`, `BackupArchiveCodec.kt` | Versioned `BackupManifest`, full 10-table + non-secret preferences `BackupDataSnapshot`, ZIP archive codec with Zip Slip path-traversal protection, size bounds, and SHA-256 file digests |
+| `data/backup/BackupValidator.kt` | Pre-restore integrity checks (format & schema compatibility, exact row counts across all 10 tables, ISO 4217 currencies, foreign-key referential integrity, and SHA-256 receipt image verification) |
+| `data/local/dao/BackupDao.kt`, `GastosDatabase.kt`, `DatabaseModule.kt` | Transactional full-database snapshot read and atomic full-table replace (`replaceAllTablesAtomically`, deleting child tables before parent tables and inserting parent tables before children) |
+| `domain/repository/BackupRepository.kt`, `data/backup/BackupRepositoryImpl.kt`, `RepositoryModule.kt` | SAF export/import stream handling, staged receipt-image swap with rollback directory on failure (NFR-REL-002), and non-secret preference restore preserving local PIN & DB key |
+| `domain/usecase/BackupUseCases.kt` | `ExportEncryptedBackupUseCase` (enforces ≥ 8-char password separate from app PIN and clears password buffers), `ValidateBackupFileHeaderUseCase`, `VerifyEncryptedBackupUseCase`, `RestoreEncryptedBackupUseCase` |
+| `presentation/settings/BackupViewModel.kt`, `BackupScreen.kt`, `navigation/{Routes,GastosNavHost}.kt` | SAF `CreateDocument`/`OpenDocument` flows, password confirmation, verify-before-restore preview, explicit destructive replace confirmation dialog, and `BackupRoute` wired from Settings |
+| `app/src/test/.../BackupCryptoContainerTest.kt`, `BackupArchiveAndValidatorTest.kt` | Unit tests for unique salt/IV encryption, wrong-password/tampered-tag/tampered-header rejection, ZIP round-trip, schema/count/FK/SHA-256 validation, and Zip Slip path-traversal rejection |
+| `app/src/androidTest/.../BackupRestoreDatabaseTest.kt`, `BackupScreenUiTest.kt` | Instrumentation test proving failed atomic replace rolls back all SQLite tables without altering existing data, plus Compose UI test for the replace warning dialog |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **66/66 passed, 0 failed, 0 skipped**.
+- Merged debug manifest verified: **zero `INTERNET` or `ACCESS_NETWORK_STATE` permissions**, `android:allowBackup="false"`.
+- Instrumentation tests compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Next phase
+Phase 11 — QA & Release (full acceptance-criteria audit against spec §6, R8/ProGuard release build configuration & verification, final README / signing / testing handover, and preparing `develop` → `main` release merge).

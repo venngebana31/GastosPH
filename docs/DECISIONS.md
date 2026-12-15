@@ -23,8 +23,8 @@ phase that depends on it).
 | OD-014 | PIN retry policy & forgotten PIN | **Resolved** 2026-12-15 | Escalating delays (0s for attempts 1–4; 30s on 5th, doubling up to 15 min cap); never wipes data; forgotten PIN requires reinstall + restoring from encrypted backup (`PinAttemptPolicy`) | — |
 | OD-015 | Database encryption library | **Resolved** 2026-12-15 | SQLCipher for Android (`net.zetetic:sqlcipher-android:4.21.0`, BSD-style Community Edition) with Room `SupportOpenHelperFactory` (`DatabaseModule`) | — |
 | OD-016 | DB key lifecycle | **Resolved** 2026-12-15 | Random 256-bit DB key wrapped via Android Keystore AES-256-GCM (`AndroidKeystoreCipher` + `DatabaseKeyManager`); independent of PIN; device-bound; cross-device portability via encrypted backups | — |
-| OD-017 | Backup format & crypto parameters | Open | Recommend ZIP payload encrypted with AES-256-GCM, key from Argon2id or PBKDF2-HMAC-SHA256 (vetted library), versioned manifest | Phase 10 |
-| OD-018 | Restore replace vs merge | Open | Recommend replace-only for first release (simpler, atomic) | Phase 10 |
+| OD-017 | Backup format & crypto parameters | **Resolved** 2026-12-15 | `.gastosph` container: versioned binary header (ASCII magic `"GASTOSPH"`, format version, KDF iterations, random 16-byte salt, random 12-byte IV, bound as GCM AAD) + PBKDF2-HMAC-SHA256 (210k iterations) + AES-256-GCM over ZIP (`manifest.json`, `data.json`, `receipts/*` with SHA-256 checksums); backup password ≥ 8 chars separate from app PIN | — |
+| OD-018 | Restore replace vs merge | **Resolved** 2026-12-15 | Replace-only atomic restore (`BackupDao.replaceAllTablesAtomically` + staged receipt image swap with rollback on error) after decryption, integrity verification, and explicit user confirmation dialog | — |
 | OD-019 | Final fonts | Open | Using platform Serif / SansSerif placeholders. Candidates: Lora + Inter (bundled, offline) | Phase 4 |
 | OD-020 | PDF/CSV export in first release | **Resolved** 2026-12-15 | Out of scope for the first release (offline in-app reports + encrypted backups cover v1) | — |
 

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.gastosph.app.core.security.DatabaseKeyManager
 import com.gastosph.app.core.time.ClockProvider
+import com.gastosph.app.data.local.dao.BackupDao
 import com.gastosph.app.data.local.dao.BudgetDao
 import com.gastosph.app.data.local.dao.CategoryDao
 import com.gastosph.app.data.local.dao.ReceiptDao
@@ -70,4 +71,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRecurringDao(db: GastosDatabase): RecurringDao = db.recurringDao()
+
+    @Provides
+    fun provideBackupDao(db: GastosDatabase): BackupDao = db.backupDao()
 }

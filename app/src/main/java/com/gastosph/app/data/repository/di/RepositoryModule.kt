@@ -1,5 +1,6 @@
 package com.gastosph.app.data.repository.di
 
+import com.gastosph.app.data.backup.BackupRepositoryImpl
 import com.gastosph.app.data.repository.BudgetRepositoryImpl
 import com.gastosph.app.data.repository.CategoryRepositoryImpl
 import com.gastosph.app.data.repository.ReceiptRepositoryImpl
@@ -8,6 +9,7 @@ import com.gastosph.app.data.repository.SavingsGoalRepositoryImpl
 import com.gastosph.app.data.repository.SecurityAuthRepositoryImpl
 import com.gastosph.app.data.repository.TransactionRepositoryImpl
 import com.gastosph.app.data.repository.WalletRepositoryImpl
+import com.gastosph.app.domain.repository.BackupRepository
 import com.gastosph.app.domain.repository.BudgetRepository
 import com.gastosph.app.domain.repository.CategoryRepository
 import com.gastosph.app.domain.repository.ReceiptRepository
@@ -57,4 +59,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSecurityAuthRepository(impl: SecurityAuthRepositoryImpl): SecurityAuthRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
 }

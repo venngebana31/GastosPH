@@ -53,3 +53,8 @@ data object ReceiptScannerRoute
 
 @Serializable
 data object RecurringRoute
+
+// Phase 10 destination (Encrypted Local Backup & Restore).
+
+@Serializable
+data object BackupRoute
