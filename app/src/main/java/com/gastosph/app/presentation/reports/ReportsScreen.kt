@@ -2,7 +2,6 @@ package com.gastosph.app.presentation.reports
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,11 +30,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.gastosph.app.core.designsystem.component.GastosCard
 import com.gastosph.app.core.designsystem.component.GastosHeroSummaryCard
 import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosSecondaryButton
-import com.gastosph.app.core.designsystem.component.GastosSectionHeader
 import com.gastosph.app.core.designsystem.component.GastosTextButton
 import com.gastosph.app.core.designsystem.component.GastosTopBar
 import com.gastosph.app.core.designsystem.theme.GastosTheme
@@ -185,26 +182,6 @@ fun ReportsContent(
                     incomeTotal = report.totalIncome,
                     expenseTotal = report.totalExpense,
                 )
-            }
-
-            // Income vs Expense trend chart
-            item(key = "trend_chart") {
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                    GastosSectionHeader(title = "Income vs Expenses")
-                    GastosCard {
-                        IncomeVsExpenseBarChart(buckets = report.buckets)
-                    }
-                }
-            }
-
-            // Category expense breakdown chart & ranked list (FR-REP-006)
-            item(key = "category_breakdown") {
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                    GastosSectionHeader(title = "Expenses by Category")
-                    GastosCard {
-                        CategoryExpenseBreakdownChart(slices = report.expenseBreakdown)
-                    }
-                }
             }
 
             item(key = "bottom_space") { Spacer(modifier = Modifier.height(spacing.lg)) }
