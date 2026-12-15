@@ -15,7 +15,7 @@ The authoritative requirements, architecture and database design are in
 
 ## Project facts
 
-| Item | Value |
+| Item | Value | a
 |---|---|
 | Application ID / package | `com.gastosph.app` |
 | App name | GastosPH |
