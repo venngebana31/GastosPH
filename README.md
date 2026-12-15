@@ -83,7 +83,7 @@ app/src/main/java/com/gastosph/app/
     budgets/ savings/       custom-period budgets and savings goals MVVM screens
     receipts/               CameraX offline receipt capture & editable OCR review UI
     reports/ recurring/     offline period reports with Compose charts & confirmation-required reminders
-    settings/               upcoming security, preferences & backup tab
+    onboarding/ authentication/ settings/   first-launch setup, PIN/biometric lock gate & Settings tab
 ```
 
 Layer rules (spec §7.3):
@@ -106,10 +106,8 @@ AGP 9.3.3, Gradle 9.5.0, Kotlin 2.4.21, KSP 2.3.15, Hilt 2.61, Compose BOM 2026.
 Navigation Compose 2.10.2, Lifecycle 2.11.1, Activity Compose 1.13.0, Core KTX 1.19.1,
 kotlinx-serialization 1.13.0, Coroutines 1.11.0, Room 2.8.5, SQLite KTX 2.7.1,
 SQLCipher for Android 4.21.0, DataStore Preferences 1.3.0, CameraX 1.6.2, Bundled ML Kit
-Text Recognition 16.0.1, WorkManager 2.11.2, Hilt Work 1.4.0. Tests: JUnit 4.13.2,
-MockK 1.14.13, Turbine 1.2.1, Room Testing, AndroidX Test, Compose UI Test.
-
-AndroidX Biometric is added (with a fresh version check) in Phase 9.
+Text Recognition 16.0.1, WorkManager 2.11.2, Hilt Work 1.4.0, AndroidX Biometric 1.4.0.
+Tests: JUnit 4.13.2, MockK 1.14.13, Turbine 1.2.1, Room Testing, AndroidX Test, Compose UI Test.
 
 ---
 
@@ -123,6 +121,6 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 8 (offline reports
-& recurring reminders)**. First-launch setup, PIN/biometric unlock, and auto-lock begin
-in Phase 9.
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 9 (security,
+first-launch setup, PIN/biometric unlock, auto-lock & settings)**. Encrypted local backup
+and restore begins in Phase 10.
