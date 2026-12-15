@@ -9,6 +9,8 @@ import com.gastosph.app.presentation.budgets.BudgetsScreen
 import com.gastosph.app.presentation.categories.CategoriesScreen
 import com.gastosph.app.presentation.dashboard.DashboardScreen
 import com.gastosph.app.presentation.reports.ReportsScreen
+import com.gastosph.app.presentation.savings.SavingsGoalDetailScreen
+import com.gastosph.app.presentation.savings.SavingsScreen
 import com.gastosph.app.presentation.settings.SettingsScreen
 import com.gastosph.app.presentation.transactions.TransactionDetailScreen
 import com.gastosph.app.presentation.transactions.TransactionEditorScreen
@@ -32,9 +34,12 @@ fun GastosNavHost(
                 onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
                 onOpenWalletsClick = { navController.navigate(WalletsRoute) },
                 onOpenCategoriesClick = { navController.navigate(CategoriesRoute) },
+                onOpenSavingsClick = { navController.navigate(SavingsRoute) },
+                onOpenBudgetsClick = { navController.navigateToTopLevel(TopLevelDestination.BUDGETS) },
                 onOpenTrashClick = { navController.navigate(TrashRoute) },
                 onSeeAllTransactionsClick = { navController.navigateToTopLevel(TopLevelDestination.TRANSACTIONS) },
                 onTransactionClick = { id -> navController.navigate(TransactionDetailRoute(id)) },
+                onSavingsGoalClick = { id -> navController.navigate(SavingsGoalDetailRoute(id)) },
             )
         }
         composable<TransactionsRoute> {
@@ -45,7 +50,11 @@ fun GastosNavHost(
             )
         }
         composable<ReportsRoute> { ReportsScreen() }
-        composable<BudgetsRoute> { BudgetsScreen() }
+        composable<BudgetsRoute> {
+            BudgetsScreen(
+                onOpenSavingsClick = { navController.navigate(SavingsRoute) },
+            )
+        }
         composable<SettingsRoute> { SettingsScreen() }
 
         composable<WalletsRoute> {
@@ -67,6 +76,17 @@ fun GastosNavHost(
             TransactionDetailScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onEditClick = { id -> navController.navigate(TransactionEditorRoute(transactionId = id)) },
+            )
+        }
+        composable<SavingsRoute> {
+            SavingsScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onGoalClick = { id -> navController.navigate(SavingsGoalDetailRoute(id)) },
+            )
+        }
+        composable<SavingsGoalDetailRoute> {
+            SavingsGoalDetailScreen(
+                onNavigateBack = { navController.popBackStack() },
             )
         }
     }

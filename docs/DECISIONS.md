@@ -14,8 +14,8 @@ phase that depends on it).
 | OD-005 | Cross-currency transfers | **Resolved** 2026-12-15 | Out of first release (income & expense only; no cross-currency transfers or guessed exchange rates) | — |
 | OD-006 | Wallet opening balance & archive | **Resolved** 2026-12-15 | Opening balance stored on wallet (`opening_balance_minor`); archiving hides wallet while preserving transaction history; FK `RESTRICT` prevents physical deletion with existing transactions | — |
 | OD-007 | Income categories & type rules | **Resolved** 2026-12-15 | Separate `INCOME`/`EXPENSE` categories (no `BOTH`); seeded defaults: 12 expense + 7 income (Salary, Business, Freelance, Allowance, Gifts, Interest, Others) | — |
-| OD-008 | Budget overlap & wallet scope | Open | Recommend overlaps allowed (each budget evaluated independently); optional wallet scope; warning threshold user-set, default 80% | Phase 6 |
-| OD-009 | Savings contribution ↔ wallet | Open | Recommend tracking-only contributions (no wallet deduction) for first release | Phase 6 |
+| OD-008 | Budget overlap & wallet scope | **Resolved** 2026-12-15 | Overlapping budgets allowed (each evaluated independently); optional category & wallet scope; warning threshold configurable (default 80%) | — |
+| OD-009 | Savings contribution ↔ wallet | **Resolved** 2026-12-15 | Tracking-only contributions (never silently deduct or duplicate wallet expenses, per FR-SAV-006) | — |
 | OD-010 | Recurrence rule format & month-end | Open | Recommend structured enum (DAILY/WEEKLY/MONTHLY/YEARLY + interval); month-end clamps to last day of month | Phase 8 |
 | OD-011 | Trash retention / permanent delete | **Resolved** 2026-12-15 | Transaction-only trash; items stay until explicitly restored or permanently deleted by the user (no automatic purge) | — |
 | OD-012 | Receipt image retention | Open | Recommend image deleted only on permanent transaction deletion | Phase 7 |

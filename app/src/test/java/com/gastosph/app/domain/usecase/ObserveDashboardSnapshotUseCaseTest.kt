@@ -7,6 +7,8 @@ import com.gastosph.app.domain.model.Transaction
 import com.gastosph.app.domain.model.TransactionKind
 import com.gastosph.app.domain.model.Wallet
 import com.gastosph.app.domain.model.WalletKind
+import com.gastosph.app.domain.repository.BudgetRepository
+import com.gastosph.app.domain.repository.SavingsGoalRepository
 import com.gastosph.app.domain.repository.TransactionRepository
 import com.gastosph.app.domain.repository.WalletRepository
 import io.mockk.mockk
@@ -20,6 +22,8 @@ class ObserveDashboardSnapshotUseCaseTest {
 
     private val walletRepo: WalletRepository = mockk()
     private val txnRepo: TransactionRepository = mockk()
+    private val budgetRepo: BudgetRepository = mockk()
+    private val savingsRepo: SavingsGoalRepository = mockk()
     private val manila: ZoneId = ZoneId.of("Asia/Manila")
     private val dec15Instant = ZonedDateTime.of(2026, 12, 15, 14, 0, 0, 0, manila).toInstant()
     private val fixedClock = object : ClockProvider {
@@ -29,7 +33,13 @@ class ObserveDashboardSnapshotUseCaseTest {
 
     @Test
     fun `dashboard groups totals strictly per currency and never combines unlike currencies`() {
-        val useCase = ObserveDashboardSnapshotUseCase(walletRepo, txnRepo, fixedClock)
+        val useCase = ObserveDashboardSnapshotUseCase(
+            walletRepository = walletRepo,
+            transactionRepository = txnRepo,
+            observeBudgetsWithProgress = ObserveBudgetsWithProgressUseCase(budgetRepo, txnRepo, fixedClock),
+            savingsGoalRepository = savingsRepo,
+            clockProvider = fixedClock,
+        )
 
         val php = CurrencyCode.PHP
         val usd = CurrencyCode.of("USD")

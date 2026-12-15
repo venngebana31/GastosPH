@@ -28,6 +28,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gastosph.app.core.designsystem.component.GastosBudgetProgressCard
 import com.gastosph.app.core.designsystem.component.GastosCard
 import com.gastosph.app.core.designsystem.component.GastosDivider
 import com.gastosph.app.core.designsystem.component.GastosEmptyState
@@ -35,6 +36,7 @@ import com.gastosph.app.core.designsystem.component.GastosFloatingActionButton
 import com.gastosph.app.core.designsystem.component.GastosHeroSummaryCard
 import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosMoneyText
+import com.gastosph.app.core.designsystem.component.GastosSavingsGoalCard
 import com.gastosph.app.core.designsystem.component.GastosSectionHeader
 import com.gastosph.app.core.designsystem.component.GastosTopBar
 import com.gastosph.app.core.designsystem.component.GastosTransactionRow
@@ -55,9 +57,12 @@ fun DashboardScreen(
     onAddTransactionClick: () -> Unit = {},
     onOpenWalletsClick: () -> Unit = {},
     onOpenCategoriesClick: () -> Unit = {},
+    onOpenSavingsClick: () -> Unit = {},
+    onOpenBudgetsClick: () -> Unit = {},
     onOpenTrashClick: () -> Unit = {},
     onSeeAllTransactionsClick: () -> Unit = {},
     onTransactionClick: (Long) -> Unit = {},
+    onSavingsGoalClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
@@ -69,9 +74,12 @@ fun DashboardScreen(
         onAddTransactionClick = onAddTransactionClick,
         onOpenWalletsClick = onOpenWalletsClick,
         onOpenCategoriesClick = onOpenCategoriesClick,
+        onOpenSavingsClick = onOpenSavingsClick,
+        onOpenBudgetsClick = onOpenBudgetsClick,
         onOpenTrashClick = onOpenTrashClick,
         onSeeAllTransactionsClick = onSeeAllTransactionsClick,
         onTransactionClick = onTransactionClick,
+        onSavingsGoalClick = onSavingsGoalClick,
         modifier = modifier,
     )
 }
@@ -83,9 +91,12 @@ fun DashboardContent(
     onAddTransactionClick: () -> Unit,
     onOpenWalletsClick: () -> Unit,
     onOpenCategoriesClick: () -> Unit,
+    onOpenSavingsClick: () -> Unit = {},
+    onOpenBudgetsClick: () -> Unit = {},
     onOpenTrashClick: () -> Unit,
     onSeeAllTransactionsClick: () -> Unit,
     onTransactionClick: (Long) -> Unit,
+    onSavingsGoalClick: (Long) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val spacing = GastosTheme.spacing
@@ -188,6 +199,17 @@ fun DashboardContent(
                             },
                         )
                         AssistChip(
+                            onClick = onOpenSavingsClick,
+                            label = { Text("Savings") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.Savings,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
+                        AssistChip(
                             onClick = onOpenTrashClick,
                             label = {
                                 Text(
@@ -223,6 +245,51 @@ fun DashboardContent(
                                 DashboardWalletMiniCard(
                                     wallet = wallet,
                                     onClick = onOpenWalletsClick,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Budget progress preview where data exists (FR-DASH-005)
+                if (state.activeBudgetProgresses.isNotEmpty()) {
+                    item(key = "budgets_preview") {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            GastosSectionHeader(
+                                title = "Budgets",
+                                actionLabel = "See all",
+                                onActionClick = onOpenBudgetsClick,
+                            )
+                            state.activeBudgetProgresses.forEach { progress ->
+                                GastosBudgetProgressCard(
+                                    name = progress.budget.name,
+                                    periodLabel = "${progress.budget.startDate.format(DashboardDateFormatter)} – ${progress.budget.endDate.format(DashboardDateFormatter)}",
+                                    spent = progress.spent,
+                                    limit = progress.budget.limit,
+                                    warningThresholdPercent = progress.warningThresholdPercent,
+                                    onClick = onOpenBudgetsClick,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Savings goals preview where data exists (FR-DASH-005)
+                if (state.activeSavingsGoals.isNotEmpty()) {
+                    item(key = "savings_preview") {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            GastosSectionHeader(
+                                title = "Savings goals",
+                                actionLabel = "See all",
+                                onActionClick = onOpenSavingsClick,
+                            )
+                            state.activeSavingsGoals.forEach { goal ->
+                                GastosSavingsGoalCard(
+                                    name = goal.name,
+                                    saved = goal.saved,
+                                    target = goal.target,
+                                    targetDateLabel = goal.targetDate?.let { "Target: ${it.format(DashboardDateFormatter)}" },
+                                    onClick = { onSavingsGoalClick(goal.id) },
                                 )
                             }
                         }

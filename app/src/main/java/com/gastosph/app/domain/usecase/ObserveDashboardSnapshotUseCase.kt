@@ -1,13 +1,17 @@
 package com.gastosph.app.domain.usecase
 
+import com.gastosph.app.core.money.CurrencyCode
 import com.gastosph.app.core.money.Money
 import com.gastosph.app.core.time.ClockProvider
 import com.gastosph.app.core.time.DateTimeStrategy
+import com.gastosph.app.domain.model.BudgetProgress
 import com.gastosph.app.domain.model.DashboardCurrencySummary
 import com.gastosph.app.domain.model.DashboardSnapshot
+import com.gastosph.app.domain.model.SavingsGoal
 import com.gastosph.app.domain.model.Transaction
 import com.gastosph.app.domain.model.TransactionKind
 import com.gastosph.app.domain.model.Wallet
+import com.gastosph.app.domain.repository.SavingsGoalRepository
 import com.gastosph.app.domain.repository.TransactionRepository
 import com.gastosph.app.domain.repository.WalletRepository
 import kotlinx.coroutines.flow.Flow
@@ -21,11 +25,14 @@ import javax.inject.Inject
  * Computes the local Dashboard overview from Room-backed repositories (FR-DASH-001..007).
  *
  * Strictly groups balances, period income, and period expenses **per currency** so unlike
- * currencies are never combined into one total (FR-DASH-007, §19.2).
+ * currencies are never combined into one total (FR-DASH-007, §19.2). Also surfaces active
+ * budget progress and savings goal progress where data exists (FR-DASH-005).
  */
 class ObserveDashboardSnapshotUseCase @Inject constructor(
     private val walletRepository: WalletRepository,
     private val transactionRepository: TransactionRepository,
+    private val observeBudgetsWithProgress: ObserveBudgetsWithProgressUseCase,
+    private val savingsGoalRepository: SavingsGoalRepository,
     private val clockProvider: ClockProvider,
 ) {
     operator fun invoke(recentLimit: Int = DEFAULT_RECENT_LIMIT): Flow<DashboardSnapshot> =
@@ -33,11 +40,15 @@ class ObserveDashboardSnapshotUseCase @Inject constructor(
             walletRepository.observeWallets(includeArchived = false),
             transactionRepository.observeActiveTransactions(),
             transactionRepository.observeTrashedTransactions(),
-        ) { wallets, activeTransactions, trashedTransactions ->
+            observeBudgetsWithProgress(includeArchived = false),
+            savingsGoalRepository.observeGoals(includeArchived = false),
+        ) { wallets, activeTransactions, trashedTransactions, budgetProgresses, savingsGoals ->
             buildSnapshot(
                 wallets = wallets,
                 activeTransactions = activeTransactions,
                 trashedCount = trashedTransactions.size,
+                activeBudgetProgresses = budgetProgresses,
+                activeSavingsGoals = savingsGoals,
                 recentLimit = recentLimit,
             )
         }
@@ -46,6 +57,8 @@ class ObserveDashboardSnapshotUseCase @Inject constructor(
         wallets: List<Wallet>,
         activeTransactions: List<Transaction>,
         trashedCount: Int,
+        activeBudgetProgresses: List<BudgetProgress> = emptyList(),
+        activeSavingsGoals: List<SavingsGoal> = emptyList(),
         recentLimit: Int = DEFAULT_RECENT_LIMIT,
     ): DashboardSnapshot {
         val today = clockProvider.today()
@@ -61,7 +74,7 @@ class ObserveDashboardSnapshotUseCase @Inject constructor(
 
         // Group strictly by currency; PHP appears first when present, then alphabetical.
         val currencies = wallets.map { it.currency }.distinct()
-            .sortedWith(compareBy<com.gastosph.app.core.money.CurrencyCode> { it.code != "PHP" }.thenBy { it.code })
+            .sortedWith(compareBy<CurrencyCode> { it.code != "PHP" }.thenBy { it.code })
 
         val summaries = currencies.map { currency ->
             val currencyWallets = wallets.filter { it.currency == currency }
@@ -96,12 +109,15 @@ class ObserveDashboardSnapshotUseCase @Inject constructor(
             currencySummaries = summaries,
             activeWallets = wallets,
             recentTransactions = recent,
+            activeBudgetProgresses = activeBudgetProgresses.take(PREVIEW_LIMIT),
+            activeSavingsGoals = activeSavingsGoals.take(PREVIEW_LIMIT),
             trashedCount = trashedCount,
         )
     }
 
     companion object {
         const val DEFAULT_RECENT_LIMIT = 5
+        const val PREVIEW_LIMIT = 3
         private val MONTH_YEAR_FORMATTER: DateTimeFormatter =
             DateTimeFormatter.ofPattern("MMMM yyyy", Locale.US)
     }

@@ -3,7 +3,9 @@ package com.gastosph.app.presentation.dashboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gastosph.app.core.money.CurrencyCode
+import com.gastosph.app.domain.model.BudgetProgress
 import com.gastosph.app.domain.model.DashboardCurrencySummary
+import com.gastosph.app.domain.model.SavingsGoal
 import com.gastosph.app.domain.model.Transaction
 import com.gastosph.app.domain.model.Wallet
 import com.gastosph.app.domain.usecase.ObserveDashboardSnapshotUseCase
@@ -22,6 +24,8 @@ data class DashboardUiState(
     val selectedCurrency: CurrencyCode? = null,
     val activeWallets: List<Wallet> = emptyList(),
     val recentTransactions: List<Transaction> = emptyList(),
+    val activeBudgetProgresses: List<BudgetProgress> = emptyList(),
+    val activeSavingsGoals: List<SavingsGoal> = emptyList(),
     val trashedCount: Int = 0,
 ) {
     val activeSummary: DashboardCurrencySummary?
@@ -51,6 +55,8 @@ class DashboardViewModel @Inject constructor(
             selectedCurrency = effectiveCurrency,
             activeWallets = snapshot.activeWallets,
             recentTransactions = snapshot.recentTransactions,
+            activeBudgetProgresses = snapshot.activeBudgetProgresses,
+            activeSavingsGoals = snapshot.activeSavingsGoals,
             trashedCount = snapshot.trashedCount,
         )
     }.stateIn(

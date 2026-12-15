@@ -1,9 +1,13 @@
 package com.gastosph.app.data.repository.di
 
+import com.gastosph.app.data.repository.BudgetRepositoryImpl
 import com.gastosph.app.data.repository.CategoryRepositoryImpl
+import com.gastosph.app.data.repository.SavingsGoalRepositoryImpl
 import com.gastosph.app.data.repository.TransactionRepositoryImpl
 import com.gastosph.app.data.repository.WalletRepositoryImpl
+import com.gastosph.app.domain.repository.BudgetRepository
 import com.gastosph.app.domain.repository.CategoryRepository
+import com.gastosph.app.domain.repository.SavingsGoalRepository
 import com.gastosph.app.domain.repository.TransactionRepository
 import com.gastosph.app.domain.repository.WalletRepository
 import dagger.Binds
@@ -27,4 +31,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTransactionRepository(impl: TransactionRepositoryImpl): TransactionRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindBudgetRepository(impl: BudgetRepositoryImpl): BudgetRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindSavingsGoalRepository(impl: SavingsGoalRepositoryImpl): SavingsGoalRepository
 }

@@ -99,5 +99,7 @@ data class DashboardSnapshot(
     val currencySummaries: List<DashboardCurrencySummary>,
     val activeWallets: List<Wallet>,
     val recentTransactions: List<Transaction>,
+    val activeBudgetProgresses: List<BudgetProgress> = emptyList(),
+    val activeSavingsGoals: List<SavingsGoal> = emptyList(),
     val trashedCount: Int,
 )
