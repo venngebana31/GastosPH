@@ -31,7 +31,6 @@ import com.gastosph.app.core.designsystem.component.GastosBottomSheet
 import com.gastosph.app.core.designsystem.component.GastosCard
 import com.gastosph.app.core.designsystem.component.GastosDivider
 import com.gastosph.app.core.designsystem.component.GastosEmptyState
-import com.gastosph.app.core.designsystem.component.GastosFloatingActionButton
 import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosPrimaryButton
 import com.gastosph.app.core.designsystem.component.GastosSearchBar
@@ -121,13 +120,6 @@ fun TransactionsContent(
                         )
                     }
                 },
-            )
-        },
-        floatingActionButton = {
-            GastosFloatingActionButton(
-                icon = GastosIcons.Add,
-                contentDescription = "Add transaction",
-                onClick = onAddTransactionClick,
             )
         },
     ) { innerPadding ->
