@@ -1,8 +1,6 @@
 package com.gastosph.app
 
 import android.os.Bundle
-import android.view.KeyEvent
-import android.view.MotionEvent
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
@@ -78,14 +76,9 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    override fun dispatchTouchEvent(ev: MotionEvent?): Boolean {
+    override fun onUserInteraction() {
+        super.onUserInteraction()
         sessionLockManager.recordUserActivity()
-        return super.dispatchTouchEvent(ev)
-    }
-
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        sessionLockManager.recordUserActivity()
-        return super.dispatchKeyEvent(event)
     }
 
     override fun onStop() {

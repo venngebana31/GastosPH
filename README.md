@@ -9,6 +9,7 @@ The authoritative requirements, architecture and database design are in
 
 - Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Decision register (open/resolved decisions): [`docs/DECISIONS.md`](docs/DECISIONS.md)
+- QA & Acceptance Criteria audit: [`docs/QA_CHECKLIST.md`](docs/QA_CHECKLIST.md)
 
 ---
 
@@ -48,11 +49,29 @@ The authoritative requirements, architecture and database design are in
 $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 .\gradlew.bat assembleDebug            # build the debug APK
-.\gradlew.bat testDebugUnitTest        # run JVM unit tests
-.\gradlew.bat assembleDebugAndroidTest # compile instrumentation/UI tests
-.\gradlew.bat connectedDebugAndroidTest # run UI tests (needs emulator/device)
+.\gradlew.bat testDebugUnitTest        # run all 66 JVM unit tests
+.\gradlew.bat lintDebug                # run Android Lint checks
+.\gradlew.bat assembleDebugAndroidTest # compile all 12 instrumentation/UI test suites
+.\gradlew.bat connectedDebugAndroidTest # run instrumentation/UI tests (needs emulator/device)
+.\gradlew.bat assembleRelease          # build R8-minified release APK
 ```
-The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+Outputs:
+- Debug APK: `app/build/outputs/apk/debug/app-debug.apk`
+- Release APK: `app/build/outputs/apk/release/app-release.apk` (when signed) or `app-release-unsigned.apk`
+
+### Building a signed release APK (for installing on your phone)
+Signing credentials are **never committed to Git** (`keystore.properties`, `*.jks`, and `*.keystore` are listed in `.gitignore`).
+
+1. In Android Studio, open **Build → Generate Signed App Bundle / APK… → APK → Create new…** to generate a `.jks` keystore file (store it safely outside the repository and back up its password — future updates require the same signing key to preserve local data).
+2. Or, to sign from the command line, create a local `keystore.properties` file in the project root:
+   ```properties
+   storeFile=C:/path/to/gastosph-release.jks
+   storePassword=YOUR_STORE_PASSWORD
+   keyAlias=gastosph
+   keyPassword=YOUR_KEY_PASSWORD
+   ```
+3. Run `.\gradlew.bat assembleRelease` (or `.\gradlew.bat bundleRelease` for an `.aab`).
+4. For future app updates, keep `applicationId = "com.gastosph.app"` and the same signing key, increment `versionCode` in `app/build.gradle.kts`, and add a tested Room migration in `DatabaseMigrations.kt`.
 
 ---
 
@@ -102,9 +121,9 @@ Layer rules (spec §7.3):
 
 ---
 
-## Dependencies (current phase)
+## Dependencies (v1.0.0)
 Defined in `gradle/libs.versions.toml`, verified 2026-12-15:
-AGP 9.3.3, Gradle 9.5.0, Kotlin 2.4.21, KSP 2.3.15, Hilt 2.61, Compose BOM 2026.09.00,
+AGP 9.3.3, Gradle 9.9.4, Kotlin 2.4.21, KSP 2.3.15, Hilt 2.61, Compose BOM 2026.09.00,
 Navigation Compose 2.10.2, Lifecycle 2.11.1, Activity Compose 1.13.0, Core KTX 1.19.1,
 kotlinx-serialization 1.13.0, Coroutines 1.11.0, Room 2.8.5, SQLite KTX 2.7.1,
 SQLCipher for Android 4.21.0, DataStore Preferences 1.3.0, CameraX 1.6.2, Bundled ML Kit
@@ -123,5 +142,8 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 10 (encrypted local
-backup & restore)**. Final QA, release-build verification, and handover remain in Phase 11.
+See [`docs/PROGRESS.md`](docs/PROGRESS.md) and [`docs/QA_CHECKLIST.md`](docs/QA_CHECKLIST.md).
+All **11 implementation phases** are complete for **v1.0.0** (66/66 JVM unit tests passing,
+`lintDebug` passing with 0 errors, R8 release APK built and verified offline). Run
+`connectedDebugAndroidTest` and the manual Airplane Mode checklist in `docs/QA_CHECKLIST.md`
+on an emulator or physical device before distributing a signed release APK.

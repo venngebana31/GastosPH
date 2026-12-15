@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Preliminary palette (forest green / warm ivory). Finalized in the design-system phase. -->
-    <color name="forest_green">#FF1F3D2B</color>
+    <!-- Window background and launcher icon colors (Compose theme tokens live in Color.kt). -->
     <color name="warm_ivory">#FFF8F4EA</color>
-    <color name="muted_green">#FF7FA38A</color>
     <color name="ic_launcher_background">#FF1F3D2B</color>
 </resources>

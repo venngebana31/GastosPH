@@ -1,6 +1,7 @@
 package com.gastosph.app.core.money
 
 import java.math.BigDecimal
+import java.math.BigInteger
 
 /** Result of parsing a user-entered monetary string into exact [Money]. */
 sealed interface MoneyParseResult {
@@ -62,11 +63,10 @@ object MoneyParser {
             return MoneyParseResult.Failure(MoneyParseError.TOO_MANY_DECIMALS)
         }
 
-        val minorLong = try {
-            minorBigInteger.longValueExact()
-        } catch (_: ArithmeticException) {
+        if (minorBigInteger < MIN_LONG_BIG_INTEGER || minorBigInteger > MAX_LONG_BIG_INTEGER) {
             return MoneyParseResult.Failure(MoneyParseError.OUT_OF_RANGE)
         }
+        val minorLong = minorBigInteger.toLong()
 
         if (requirePositive && minorLong <= 0L) {
             return MoneyParseResult.Failure(MoneyParseError.MUST_BE_POSITIVE)
@@ -76,4 +76,6 @@ object MoneyParser {
     }
 
     private val DECIMAL_REGEX = Regex("^[+-]?(\\d+(\\.\\d*)?|\\.\\d+)$")
+    private val MIN_LONG_BIG_INTEGER: BigInteger = BigInteger.valueOf(Long.MIN_VALUE)
+    private val MAX_LONG_BIG_INTEGER: BigInteger = BigInteger.valueOf(Long.MAX_VALUE)
 }
