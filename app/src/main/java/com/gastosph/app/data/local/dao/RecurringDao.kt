@@ -45,6 +45,44 @@ interface RecurringDao {
     @Query("SELECT * FROM recurring_occurrences WHERE id = :occurrenceId")
     suspend fun getOccurrenceById(occurrenceId: Long): RecurringOccurrenceEntity?
 
+    @Query("SELECT * FROM recurring_occurrences WHERE status IN ('PENDING', 'POSTPONED') ORDER BY due_at ASC")
+    fun observeActionableOccurrences(): Flow<List<RecurringOccurrenceEntity>>
+
+    @Query("SELECT * FROM recurring_schedules WHERE is_enabled = 1 ORDER BY next_due_at ASC")
+    suspend fun getEnabledSchedulesSnapshot(): List<RecurringScheduleEntity>
+
+    @Query(
+        """
+        UPDATE recurring_schedules
+        SET is_enabled = :isEnabled, updated_at = :updatedAt
+        WHERE id = :scheduleId
+        """,
+    )
+    suspend fun setScheduleEnabled(scheduleId: Long, isEnabled: Boolean, updatedAt: Long)
+
+    @Query(
+        """
+        UPDATE recurring_schedules
+        SET next_due_at = :nextDueAt, is_enabled = :stillEnabled, updated_at = :updatedAt
+        WHERE id = :scheduleId
+        """,
+    )
+    suspend fun advanceScheduleNextDue(
+        scheduleId: Long,
+        nextDueAt: Long,
+        stillEnabled: Boolean,
+        updatedAt: Long,
+    )
+
+    @Query(
+        """
+        UPDATE recurring_occurrences
+        SET status = 'POSTPONED', due_at = :newDueAt, updated_at = :updatedAt
+        WHERE id = :occurrenceId AND status != 'CONFIRMED'
+        """,
+    )
+    suspend fun postponeOccurrence(occurrenceId: Long, newDueAt: Long, updatedAt: Long): Int
+
     @Query("SELECT * FROM recurring_occurrences WHERE status = 'PENDING' ORDER BY due_at ASC")
     fun observePendingOccurrences(): Flow<List<RecurringOccurrenceEntity>>
 

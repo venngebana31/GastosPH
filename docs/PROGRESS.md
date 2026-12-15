@@ -14,8 +14,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 5 | Core finance: wallets, categories, transactions, trash, dashboard | ✅ (38/38 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
 | 6 | Budgets & savings | ✅ (43/43 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
 | 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ✅ (48/48 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
-| 8 | Reports & recurring reminders | ⬜ — open decisions OD-010 (recurrence rule format & month-end), OD-020 (PDF/CSV export scope) |
-| 9 | Security: PIN, biometric, lock lifecycle, Keystore | ⬜ |
+| 8 | Reports & recurring reminders | ✅ (53/53 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
+| 9 | Security: PIN, biometric, lock lifecycle, Keystore | ⬜ (core Keystore/PBKDF2/lockout built in Phase 3; onboarding, lock screen, inactivity/background lock & BiometricPrompt UI next) |
 | 10 | Encrypted backup & restore | ⬜ |
 | 11 | QA & release | ⬜ |
 
@@ -230,3 +230,34 @@ Phase 7 — Receipt Scanner (CameraX capture, bundled on-device ML Kit OCR, sepa
 
 ### Next phase
 Phase 8 — Reports & Recurring Reminders (daily/weekly/monthly/yearly/custom-period offline reports with charts, plus recurring income/expense schedules, local WorkManager reminders, and confirmation-required occurrence workflow).
+
+---
+
+## 2026-12-15 — Phase 8 (Reports & recurring reminders)
+
+### Owner decisions resolved
+- Approved recommended defaults for OD-010 (structured frequency + interval with anchor-preserving month-end clamping) and OD-020 (PDF/CSV export out of scope for v1).
+
+### Dependencies added (`gradle/libs.versions.toml`)
+- WorkManager `2.11.2` (`androidx.work:work-runtime-ktx`)
+- Hilt Work `1.4.0` (`androidx.hilt:hilt-work`, `androidx.hilt:hilt-compiler`)
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `domain/model/ReportModels.kt`, `domain/usecase/GenerateReportUseCase.kt` | Offline single-currency report aggregator supporting Daily, Weekly, Monthly, Yearly, and Custom periods, category expense breakdowns, and time-bucketed income-vs-expense series |
+| `presentation/reports/ReportCharts.kt`, `ReportsViewModel.kt`, `ReportsScreen.kt` | Bespoke forest-green/warm-ivory Compose Canvas bar & donut charts, period steppers/date pickers, currency switcher, and Reports tab |
+| `domain/model/RecurringModels.kt`, `domain/repository/RecurringRepository.kt`, `domain/usecase/RecurringUseCases.kt` | Structured `RecurrenceRule`, anchor-preserving `RecurrenceCalculator`, due-occurrence generator, and explicit Confirm / Skip / Postpone use cases |
+| `data/local/dao/RecurringDao.kt`, `data/mapper/RecurringMappers.kt`, `data/repository/RecurringRepositoryImpl.kt`, `RepositoryModule.kt` | Recurring schedule & occurrence persistence with atomic confirmation |
+| `core/notifications/LocalNotificationHelper.kt`, `RecurringReminderWorker.kt`, `BackupReminderWorker.kt`, `ReminderScheduler.kt`, `GastosPhApp.kt`, `AndroidManifest.xml` | Offline-only WorkManager scheduling (`Constraints.NONE`, no exact alarms), privacy-safe notification channels, Hilt `WorkerFactory` setup |
+| `presentation/recurring/RecurringViewModel.kt`, `RecurringScreen.kt`, `DashboardScreen.kt`, `navigation/*` | Pending confirmation cards (Confirm / +3 days / Skip), schedule CRUD & enable toggle, Dashboard Recurring chip, `RecurringRoute` |
+| `app/src/test/.../GenerateReportUseCaseTest.kt`, `RecurringUseCasesTest.kt`, `app/src/androidTest/.../ReportsAndRecurringUiTest.kt` | Unit tests for all 5 periods, currency isolation, month-end clamping, confirm/skip/postpone; Compose UI tests |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **53/53 passed, 0 failed, 0 skipped**.
+- Merged debug manifest verified: **zero `INTERNET` or `ACCESS_NETWORK_STATE` permissions**.
+- Instrumentation tests compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Next phase
+Phase 9 — Security & Onboarding (first-launch local setup flow, PIN unlock screen with escalating lockout countdown, AndroidX BiometricPrompt optional fingerprint unlock, automatic 60-second inactivity lock & background lock, and Settings screen for PIN change, biometric toggle, and reminder preferences).
