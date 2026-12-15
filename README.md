@@ -174,3 +174,13 @@ All **11 implementation phases** are complete for **v1.0.0** (66/66 JVM unit tes
 `lintDebug` passing with 0 errors, R8 release APK built and verified offline). Run
 `connectedDebugAndroidTest` and the manual Airplane Mode checklist in `docs/QA_CHECKLIST.md`
 on an emulator or physical device before distributing a signed release APK.
+
+
+-----CHANGE LOGS------
+-remove the autologout when not in use 
+
+[x] In transaction tab, remove the "+" icon on the button right   xx
+-In reports tab, remove the "Income vs Expenses" area as I don't need it, and also remove "Expenses by Category"  xx 
+
+-In Dashboard, change the text format "Total Balance (PHP)" into "Total Balance" only
+-in Dashboard, remove the "GastosPH" and Date under it text
