@@ -179,7 +179,7 @@ on an emulator or physical device before distributing a signed release APK.
 -----CHANGE LOGS------
 -remove the autologout when not in use 
 
-[x] In transaction tab, remove the "+" icon on the button right   xx
+- [x] In transaction tab, remove the "+" icon on the button right   
 -In reports tab, remove the "Income vs Expenses" area as I don't need it, and also remove "Expenses by Category"  xx 
 
 -In Dashboard, change the text format "Total Balance (PHP)" into "Total Balance" only
