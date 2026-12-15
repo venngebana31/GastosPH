@@ -3,12 +3,14 @@ package com.gastosph.app.data.repository.di
 import com.gastosph.app.data.repository.BudgetRepositoryImpl
 import com.gastosph.app.data.repository.CategoryRepositoryImpl
 import com.gastosph.app.data.repository.ReceiptRepositoryImpl
+import com.gastosph.app.data.repository.RecurringRepositoryImpl
 import com.gastosph.app.data.repository.SavingsGoalRepositoryImpl
 import com.gastosph.app.data.repository.TransactionRepositoryImpl
 import com.gastosph.app.data.repository.WalletRepositoryImpl
 import com.gastosph.app.domain.repository.BudgetRepository
 import com.gastosph.app.domain.repository.CategoryRepository
 import com.gastosph.app.domain.repository.ReceiptRepository
+import com.gastosph.app.domain.repository.RecurringRepository
 import com.gastosph.app.domain.repository.SavingsGoalRepository
 import com.gastosph.app.domain.repository.TransactionRepository
 import com.gastosph.app.domain.repository.WalletRepository
@@ -45,4 +47,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindReceiptRepository(impl: ReceiptRepositoryImpl): ReceiptRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRecurringRepository(impl: RecurringRepositoryImpl): RecurringRepository
 }

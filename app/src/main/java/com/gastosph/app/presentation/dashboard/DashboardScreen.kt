@@ -59,6 +59,7 @@ fun DashboardScreen(
     onOpenWalletsClick: () -> Unit = {},
     onOpenCategoriesClick: () -> Unit = {},
     onOpenSavingsClick: () -> Unit = {},
+    onOpenRecurringClick: () -> Unit = {},
     onOpenBudgetsClick: () -> Unit = {},
     onOpenTrashClick: () -> Unit = {},
     onSeeAllTransactionsClick: () -> Unit = {},
@@ -77,6 +78,7 @@ fun DashboardScreen(
         onOpenWalletsClick = onOpenWalletsClick,
         onOpenCategoriesClick = onOpenCategoriesClick,
         onOpenSavingsClick = onOpenSavingsClick,
+        onOpenRecurringClick = onOpenRecurringClick,
         onOpenBudgetsClick = onOpenBudgetsClick,
         onOpenTrashClick = onOpenTrashClick,
         onSeeAllTransactionsClick = onSeeAllTransactionsClick,
@@ -95,6 +97,7 @@ fun DashboardContent(
     onOpenWalletsClick: () -> Unit,
     onOpenCategoriesClick: () -> Unit,
     onOpenSavingsClick: () -> Unit = {},
+    onOpenRecurringClick: () -> Unit = {},
     onOpenBudgetsClick: () -> Unit = {},
     onOpenTrashClick: () -> Unit,
     onSeeAllTransactionsClick: () -> Unit,
@@ -218,6 +221,17 @@ fun DashboardContent(
                             leadingIcon = {
                                 Icon(
                                     imageVector = GastosIcons.Savings,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
+                        AssistChip(
+                            onClick = onOpenRecurringClick,
+                            label = { Text("Recurring") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.Recurring,
                                     contentDescription = null,
                                     modifier = Modifier.size(GastosTheme.iconSize.xs),
                                 )

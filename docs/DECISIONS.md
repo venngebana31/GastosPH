@@ -16,7 +16,7 @@ phase that depends on it).
 | OD-007 | Income categories & type rules | **Resolved** 2026-12-15 | Separate `INCOME`/`EXPENSE` categories (no `BOTH`); seeded defaults: 12 expense + 7 income (Salary, Business, Freelance, Allowance, Gifts, Interest, Others) | — |
 | OD-008 | Budget overlap & wallet scope | **Resolved** 2026-12-15 | Overlapping budgets allowed (each evaluated independently); optional category & wallet scope; warning threshold configurable (default 80%) | — |
 | OD-009 | Savings contribution ↔ wallet | **Resolved** 2026-12-15 | Tracking-only contributions (never silently deduct or duplicate wallet expenses, per FR-SAV-006) | — |
-| OD-010 | Recurrence rule format & month-end | Open | Recommend structured enum (DAILY/WEEKLY/MONTHLY/YEARLY + interval); month-end clamps to last day of month | Phase 8 |
+| OD-010 | Recurrence rule format & month-end | **Resolved** 2026-12-15 | Structured `DAILY`/`WEEKLY`/`MONTHLY`/`YEARLY` + positive interval (`<FREQ>:<INTERVAL>`); anchor-preserving month-end clamping (`RecurrenceCalculator`, e.g. Jan 31 → Feb 28/29 → Mar 31) | — |
 | OD-011 | Trash retention / permanent delete | **Resolved** 2026-12-15 | Transaction-only trash; items stay until explicitly restored or permanently deleted by the user (no automatic purge) | — |
 | OD-012 | Receipt image retention | **Resolved** 2026-12-15 | Private app-storage images (`filesDir/receipts/`) are retained while active or in trash and deleted only when the linked transaction is permanently deleted | — |
 | OD-013 | Quantity precision & line rounding | **Resolved** 2026-12-15 | Exact `BigDecimal` quantity up to 3 decimal places (`ReceiptQuantity`, never `Float`/`Double`); descriptive line totals rounded `HALF_EVEN` to currency minor units | — |
@@ -26,7 +26,7 @@ phase that depends on it).
 | OD-017 | Backup format & crypto parameters | Open | Recommend ZIP payload encrypted with AES-256-GCM, key from Argon2id or PBKDF2-HMAC-SHA256 (vetted library), versioned manifest | Phase 10 |
 | OD-018 | Restore replace vs merge | Open | Recommend replace-only for first release (simpler, atomic) | Phase 10 |
 | OD-019 | Final fonts | Open | Using platform Serif / SansSerif placeholders. Candidates: Lora + Inter (bundled, offline) | Phase 4 |
-| OD-020 | PDF/CSV export in first release | Open | Recommend out of scope for first release | Phase 8 |
+| OD-020 | PDF/CSV export in first release | **Resolved** 2026-12-15 | Out of scope for the first release (offline in-app reports + encrypted backups cover v1) | — |
 
 ## Implementation decisions (within approved scope)
 

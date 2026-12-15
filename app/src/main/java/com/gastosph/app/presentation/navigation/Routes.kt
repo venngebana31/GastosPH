@@ -48,3 +48,8 @@ data class SavingsGoalDetailRoute(val goalId: Long)
 
 @Serializable
 data object ReceiptScannerRoute
+
+// Phase 8 destination (Recurring Reminders).
+
+@Serializable
+data object RecurringRoute
