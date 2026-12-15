@@ -2,9 +2,7 @@ package com.gastosph.app.presentation.navigation
 
 import kotlinx.serialization.Serializable
 
-// Type-safe Navigation Compose routes for the top-level destinations (spec §13.3).
-// Secondary destinations (wallets, savings, recurring, receipts, trash, onboarding,
-// lock screen, ...) will be added by the phases that implement them.
+// Type-safe Navigation Compose routes for top-level destinations (spec §13.3).
 
 @Serializable
 data object DashboardRoute
@@ -20,3 +18,20 @@ data object BudgetsRoute
 
 @Serializable
 data object SettingsRoute
+
+// Secondary core-finance destinations (Phase 5).
+
+@Serializable
+data object WalletsRoute
+
+@Serializable
+data object CategoriesRoute
+
+@Serializable
+data object TrashRoute
+
+@Serializable
+data class TransactionEditorRoute(val transactionId: Long? = null)
+
+@Serializable
+data class TransactionDetailRoute(val transactionId: Long)

@@ -9,8 +9,6 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import com.gastosph.app.core.designsystem.component.GastosDivider
-import com.gastosph.app.core.designsystem.theme.GastosTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -23,9 +21,12 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.gastosph.app.core.designsystem.component.GastosDivider
+import com.gastosph.app.core.designsystem.theme.GastosTheme
 
 /**
- * Root UI: scaffold with the compact bottom navigation bar and the navigation host.
+ * Root UI: scaffold with the compact bottom navigation bar (shown on top-level tabs)
+ * and the navigation host.
  */
 @Composable
 fun GastosPhRoot(
@@ -34,15 +35,19 @@ fun GastosPhRoot(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val showBottomBar = currentDestination == null ||
+        TopLevelDestination.entries.any { currentDestination.isInHierarchy(it) }
 
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
-            GastosBottomBar(
-                currentDestination = currentDestination,
-                onNavigate = { destination -> navController.navigateToTopLevel(destination) },
-            )
+            if (showBottomBar) {
+                GastosBottomBar(
+                    currentDestination = currentDestination,
+                    onNavigate = { destination -> navController.navigateToTopLevel(destination) },
+                )
+            }
         },
     ) { innerPadding ->
         GastosNavHost(
@@ -53,7 +58,7 @@ fun GastosPhRoot(
 }
 
 @Composable
-private fun GastosBottomBar(
+internal fun GastosBottomBar(
     currentDestination: NavDestination?,
     onNavigate: (TopLevelDestination) -> Unit,
 ) {

@@ -11,13 +11,13 @@ phase that depends on it).
 | OD-002 | min / compile / target SDK | **Resolved** 2026-12-15 | minSdk 26 (owner). compileSdk 37 (latest installed), targetSdk 36 (adopted; raise to 37 after reviewing its behavior changes) | — |
 | OD-003 | Stable dependency versions | **Adopted** (foundation libs) | See `gradle/libs.versions.toml`. AGP 9.3.3 chosen to match Android Studio 2026.1.3; Compose BOM `2026.09.00` (Compose 1.12.1) chosen to match installed `android-37.0` SDK (`2026.11.01`/`2026.12.00` require API `37.1`). Re-verify for each new library. | Each phase |
 | OD-004 | Currency metadata & minor units | **Resolved** 2026-12-15 | `Long` minor units + ISO 4217 code (`java.util.Currency.defaultFractionDigits`), `BigDecimal` only at parse/format boundaries (`core/money/`) | — |
-| OD-005 | Cross-currency transfers | Open | Recommend: not in first release; same-currency transfers only if approved | Phase 5 |
+| OD-005 | Cross-currency transfers | **Resolved** 2026-12-15 | Out of first release (income & expense only; no cross-currency transfers or guessed exchange rates) | — |
 | OD-006 | Wallet opening balance & archive | **Resolved** 2026-12-15 | Opening balance stored on wallet (`opening_balance_minor`); archiving hides wallet while preserving transaction history; FK `RESTRICT` prevents physical deletion with existing transactions | — |
 | OD-007 | Income categories & type rules | **Resolved** 2026-12-15 | Separate `INCOME`/`EXPENSE` categories (no `BOTH`); seeded defaults: 12 expense + 7 income (Salary, Business, Freelance, Allowance, Gifts, Interest, Others) | — |
 | OD-008 | Budget overlap & wallet scope | Open | Recommend overlaps allowed (each budget evaluated independently); optional wallet scope; warning threshold user-set, default 80% | Phase 6 |
 | OD-009 | Savings contribution ↔ wallet | Open | Recommend tracking-only contributions (no wallet deduction) for first release | Phase 6 |
 | OD-010 | Recurrence rule format & month-end | Open | Recommend structured enum (DAILY/WEEKLY/MONTHLY/YEARLY + interval); month-end clamps to last day of month | Phase 8 |
-| OD-011 | Trash retention / permanent delete | Open | Recommend transaction-only trash, retained until user empties it (no auto-purge) | Phase 5 |
+| OD-011 | Trash retention / permanent delete | **Resolved** 2026-12-15 | Transaction-only trash; items stay until explicitly restored or permanently deleted by the user (no automatic purge) | — |
 | OD-012 | Receipt image retention | Open | Recommend image deleted only on permanent transaction deletion | Phase 7 |
 | OD-013 | Quantity precision & line rounding | Open | Recommend quantity stored as scaled `Long` (3 decimals); line total = HALF_EVEN rounding to minor units | Phase 7 |
 | OD-014 | PIN retry policy & forgotten PIN | **Resolved** 2026-12-15 | Escalating delays (0s for attempts 1–4; 30s on 5th, doubling up to 15 min cap); never wipes data; forgotten PIN requires reinstall + restoring from encrypted backup (`PinAttemptPolicy`) | — |

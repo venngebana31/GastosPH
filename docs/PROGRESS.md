@@ -11,8 +11,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 2 | Architecture foundation (package, SDKs, versions, Hilt, navigation skeleton, README) | ✅ |
 | 3 | Database & security foundation (money/date models, Room schema, encryption strategy) | ✅ (unit tests verified; `androidTest` DB/SQLCipher tests compiled, awaiting emulator/device run) |
 | 4 | Design system | ✅ (platform Serif/SansSerif kept swappable while OD-019 remains open; UI tests compiled, awaiting emulator/device) |
-| 5 | Core finance: wallets, categories, transactions, trash, dashboard | ⬜ — open decisions OD-005 (transfers), OD-011 (trash retention) |
-| 6 | Budgets & savings | ⬜ |
+| 5 | Core finance: wallets, categories, transactions, trash, dashboard | ✅ (38/38 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
+| 6 | Budgets & savings | ⬜ — open decisions OD-008 (budget overlap/scope/threshold), OD-009 (savings ↔ wallet) |
 | 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ⬜ |
 | 8 | Reports & recurring reminders | ⬜ |
 | 9 | Security: PIN, biometric, lock lifecycle, Keystore | ⬜ |
@@ -140,3 +140,33 @@ Phase 4 — Design system (finalize font selection OD-019, refined palette token
 
 ### Next phase
 Phase 5 — Core finance (domain models, repositories, use cases, ViewModels, and Compose screens for Wallets, Categories, Income/Expense Transactions, Search/Filters, Trash/Restore, and Dashboard).
+
+---
+
+## 2026-12-15 — Phase 5 (Core finance)
+
+### Owner decisions resolved
+- Approved recommended defaults for OD-005 (no transfers in first release) and OD-011 (transaction-only trash retained until explicitly restored or permanently deleted).
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `domain/model/CoreFinanceModels.kt`, `domain/repository/CoreFinanceRepositories.kt` | Pure Kotlin domain models (`Wallet`, `Category`, `Transaction`, `TransactionFilter`, `DashboardSnapshot`) and repository interfaces |
+| `domain/usecase/DomainResult.kt`, `WalletUseCases.kt`, `CategoryUseCases.kt`, `TransactionUseCases.kt`, `ObserveDashboardSnapshotUseCase.kt` | Validation, business rules (currency lock, delete restrictions, category-type check, search/filter/sort, per-currency dashboard summaries) |
+| `data/mapper/CoreFinanceMappers.kt`, `data/repository/{Wallet,Category,Transaction}RepositoryImpl.kt`, `data/repository/di/RepositoryModule.kt` | Room-to-domain mappers and Hilt repository implementations (`TransactionDao` extended with `observeReceiptTransactionIds`) |
+| `presentation/wallets/WalletsViewModel.kt`, `WalletsScreen.kt` | Create/edit/archive/delete wallets with per-wallet ISO 4217 currency and live balances |
+| `presentation/categories/CategoriesViewModel.kt`, `CategoriesScreen.kt` | Expense & Income category management (seeded defaults + custom create/edit/archive/delete) |
+| `presentation/transactions/TransactionsViewModel.kt`, `TransactionsScreen.kt`, `TransactionEditorViewModel.kt`, `TransactionEditorScreen.kt`, `TransactionDetailViewModel.kt`, `TransactionDetailScreen.kt` | Transaction list with search/filter/sort sheet, create/edit form with wallet-derived currency & date picker, detail screen with edit and move-to-trash confirmation |
+| `presentation/trash/TrashViewModel.kt`, `TrashScreen.kt` | Soft-deleted transaction list with one-tap restore and destructive permanent-delete confirmation |
+| `presentation/dashboard/DashboardViewModel.kt`, `DashboardScreen.kt` | Per-currency forest-green summary card (with multi-currency switcher; never combines unlike currencies), quick actions, wallet strip, recent transactions |
+| `presentation/navigation/Routes.kt`, `GastosNavHost.kt`, `GastosPhRoot.kt` | Secondary routes (`Wallets`, `Categories`, `Trash`, `TransactionEditor`, `TransactionDetail`) with bottom-bar auto-hide on sub-screens |
+| `app/src/test/.../domain/usecase/*` (4 test suites) | Unit tests for wallet, category, transaction, and multi-currency dashboard use cases |
+| `app/src/androidTest/.../CoreFinanceUiTest.kt`, `GastosPhRootTest.kt` | Compose UI tests for Dashboard, Trash, and bottom navigation |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **38/38 passed, 0 failed, 0 skipped**.
+- Instrumentation tests compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Next phase
+Phase 6 — Budgets & Savings Goals (custom-period budgets, progress & remaining calculations, savings goals, and manual contribution history).

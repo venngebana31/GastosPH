@@ -71,10 +71,13 @@ app/src/main/java/com/gastosph/app/
   data/
     datastore/              local profile preferences & non-plaintext security metadata
     local/                  Room v1 database (SQLCipher), 10 entities, 7 DAOs, converters, relations, default seeder
+    mapper/ repository/     entity↔domain mappers and Hilt repository implementations
+  domain/
+    model/ repository/ usecase/   pure Kotlin business models, abstractions, and use cases
   presentation/
     navigation/             routes, top-level destinations, NavHost, root scaffold
-    dashboard/ transactions/ reports/ budgets/ settings/   feature screens
-  (domain/ repositories & use cases are added starting in Phase 5)
+    dashboard/ wallets/ categories/ transactions/ trash/   core finance MVVM screens
+    reports/ budgets/ settings/   upcoming feature tabs
 ```
 
 Layer rules (spec §7.3):
@@ -114,5 +117,6 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 4 (design system)**.
-Core financial features (wallets, categories, transactions, trash, dashboard) begin in Phase 5.
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 5 (core finance:
+wallets, categories, transactions, trash/restore, dashboard)**. Budgets and savings goals
+begin in Phase 6.

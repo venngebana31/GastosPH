@@ -1,17 +1,317 @@
 package com.gastosph.app.presentation.dashboard
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.gastosph.app.R
-import com.gastosph.app.core.designsystem.component.FeaturePlaceholder
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gastosph.app.core.designsystem.component.GastosCard
+import com.gastosph.app.core.designsystem.component.GastosDivider
+import com.gastosph.app.core.designsystem.component.GastosEmptyState
+import com.gastosph.app.core.designsystem.component.GastosFloatingActionButton
+import com.gastosph.app.core.designsystem.component.GastosHeroSummaryCard
+import com.gastosph.app.core.designsystem.component.GastosLoadingState
+import com.gastosph.app.core.designsystem.component.GastosMoneyText
+import com.gastosph.app.core.designsystem.component.GastosSectionHeader
+import com.gastosph.app.core.designsystem.component.GastosTopBar
+import com.gastosph.app.core.designsystem.component.GastosTransactionRow
+import com.gastosph.app.core.designsystem.icon.GastosIcons
+import com.gastosph.app.core.designsystem.theme.GastosTheme
+import com.gastosph.app.core.money.CurrencyCode
+import com.gastosph.app.core.time.DateTimeStrategy
+import com.gastosph.app.domain.model.TransactionKind
+import com.gastosph.app.domain.model.Wallet
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-/** Navigation-skeleton placeholder. Feature implementation is scheduled in a later phase. */
+private val DashboardDateFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.US)
+
 @Composable
-fun DashboardScreen(modifier: Modifier = Modifier) {
-    FeaturePlaceholder(
-        title = stringResource(R.string.nav_dashboard),
+fun DashboardScreen(
+    onAddTransactionClick: () -> Unit = {},
+    onOpenWalletsClick: () -> Unit = {},
+    onOpenCategoriesClick: () -> Unit = {},
+    onOpenTrashClick: () -> Unit = {},
+    onSeeAllTransactionsClick: () -> Unit = {},
+    onTransactionClick: (Long) -> Unit = {},
+    modifier: Modifier = Modifier,
+    viewModel: DashboardViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    DashboardContent(
+        state = state,
+        onSelectCurrency = viewModel::selectCurrency,
+        onAddTransactionClick = onAddTransactionClick,
+        onOpenWalletsClick = onOpenWalletsClick,
+        onOpenCategoriesClick = onOpenCategoriesClick,
+        onOpenTrashClick = onOpenTrashClick,
+        onSeeAllTransactionsClick = onSeeAllTransactionsClick,
+        onTransactionClick = onTransactionClick,
         modifier = modifier,
-        testTag = "screen_dashboard",
     )
+}
+
+@Composable
+fun DashboardContent(
+    state: DashboardUiState,
+    onSelectCurrency: (CurrencyCode) -> Unit,
+    onAddTransactionClick: () -> Unit,
+    onOpenWalletsClick: () -> Unit,
+    onOpenCategoriesClick: () -> Unit,
+    onOpenTrashClick: () -> Unit,
+    onSeeAllTransactionsClick: () -> Unit,
+    onTransactionClick: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = GastosTheme.spacing
+
+    Scaffold(
+        modifier = modifier.testTag("screen_dashboard"),
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            GastosTopBar(
+                title = "GastosPH",
+                subtitle = state.periodLabel.ifBlank { null },
+            )
+        },
+        floatingActionButton = {
+            if (state.activeWallets.isNotEmpty()) {
+                GastosFloatingActionButton(
+                    icon = GastosIcons.Add,
+                    contentDescription = "Add transaction",
+                    onClick = onAddTransactionClick,
+                )
+            }
+        },
+    ) { innerPadding ->
+        when {
+            state.isLoading -> GastosLoadingState(modifier = Modifier.padding(innerPadding))
+            state.activeWallets.isEmpty() -> GastosEmptyState(
+                title = "Welcome to GastosPH",
+                description = "All records stay offline on your device. Create your first wallet to start tracking income and expenses.",
+                icon = GastosIcons.Wallet,
+                actionLabel = "Create first wallet",
+                onActionClick = onOpenWalletsClick,
+                modifier = Modifier.padding(innerPadding),
+            )
+            else -> LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(spacing.md),
+                verticalArrangement = Arrangement.spacedBy(spacing.md),
+            ) {
+                // Currency selector when user holds multiple currencies (FR-DASH-007)
+                if (state.currencySummaries.size > 1) {
+                    item(key = "currency_switcher") {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                        ) {
+                            state.currencySummaries.forEach { summary ->
+                                FilterChip(
+                                    selected = summary.currency == state.activeSummary?.currency,
+                                    onClick = { onSelectCurrency(summary.currency) },
+                                    label = { Text("${summary.currency.code} (${summary.walletCount})") },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Editorial deep forest-green overview card (FR-DASH-001, FR-DASH-002)
+                state.activeSummary?.let { summary ->
+                    item(key = "hero_summary") {
+                        GastosHeroSummaryCard(
+                            title = "Total Balance (${summary.currency.code})",
+                            periodLabel = summary.periodLabel,
+                            primaryAmount = summary.totalBalance,
+                            incomeTotal = summary.periodIncome,
+                            expenseTotal = summary.periodExpense,
+                        )
+                    }
+                }
+
+                // Quick navigation chips (FR-DASH-006)
+                item(key = "quick_actions") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        AssistChip(
+                            onClick = onOpenWalletsClick,
+                            label = { Text("Wallets") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.Wallet,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
+                        AssistChip(
+                            onClick = onOpenCategoriesClick,
+                            label = { Text("Categories") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.CategoryTag,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
+                        AssistChip(
+                            onClick = onOpenTrashClick,
+                            label = {
+                                Text(
+                                    if (state.trashedCount > 0) "Trash (${state.trashedCount})" else "Trash",
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.Delete,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
+                    }
+                }
+
+                // Wallets overview with per-wallet currency context (FR-DASH-003)
+                item(key = "wallets_section") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                        GastosSectionHeader(
+                            title = "Wallets",
+                            actionLabel = "Manage",
+                            onActionClick = onOpenWalletsClick,
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.smd),
+                        ) {
+                            state.activeWallets.forEach { wallet ->
+                                DashboardWalletMiniCard(
+                                    wallet = wallet,
+                                    onClick = onOpenWalletsClick,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Recent transactions (FR-DASH-004)
+                item(key = "recent_transactions") {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                        GastosSectionHeader(
+                            title = "Recent transactions",
+                            actionLabel = "See all",
+                            onActionClick = onSeeAllTransactionsClick,
+                        )
+                        if (state.recentTransactions.isEmpty()) {
+                            GastosCard {
+                                Text(
+                                    text = "No transactions recorded yet. Tap + to add your first income or expense.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else {
+                            GastosCard {
+                                state.recentTransactions.forEachIndexed { index, txn ->
+                                    val dateLabel = DateTimeStrategy
+                                        .epochMillisToLocalDate(txn.occurredAtEpochMillis, ZoneId.systemDefault())
+                                        .format(DashboardDateFormatter)
+                                    val cat = txn.categoryName?.let { "$it • " } ?: ""
+                                    GastosTransactionRow(
+                                        title = txn.description ?: txn.categoryName ?: txn.kind.displayLabel,
+                                        subtitle = "$cat${txn.walletName} • $dateLabel",
+                                        amount = txn.amount,
+                                        isIncome = txn.kind == TransactionKind.INCOME,
+                                        hasReceipt = txn.hasReceipt,
+                                        onClick = { onTransactionClick(txn.id) },
+                                    )
+                                    if (index < state.recentTransactions.lastIndex) {
+                                        GastosDivider()
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                item(key = "bottom_spacer") {
+                    Spacer(modifier = Modifier.height(72.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DashboardWalletMiniCard(
+    wallet: Wallet,
+    onClick: () -> Unit,
+) {
+    GastosCard(
+        modifier = Modifier.width(190.dp),
+        onClick = onClick,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = wallet.kind.displayLabel,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = wallet.currency.code,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(modifier = Modifier.height(GastosTheme.spacing.xs))
+        Text(
+            text = wallet.name,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(modifier = Modifier.height(GastosTheme.spacing.sm))
+        GastosMoneyText(
+            money = wallet.currentBalance,
+            style = GastosTheme.textStyles.amountRow,
+        )
+    }
 }
