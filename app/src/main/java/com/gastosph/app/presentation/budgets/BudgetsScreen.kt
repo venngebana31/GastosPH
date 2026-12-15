@@ -37,7 +37,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gastosph.app.core.designsystem.component.GastosAmountField
@@ -45,7 +44,6 @@ import com.gastosph.app.core.designsystem.component.GastosBottomSheet
 import com.gastosph.app.core.designsystem.component.GastosBudgetProgressCard
 import com.gastosph.app.core.designsystem.component.GastosConfirmDialog
 import com.gastosph.app.core.designsystem.component.GastosEmptyState
-import com.gastosph.app.core.designsystem.component.GastosFloatingActionButton
 import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosPrimaryButton
 import com.gastosph.app.core.designsystem.component.GastosSecondaryButton
@@ -138,13 +136,6 @@ fun BudgetsContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            GastosFloatingActionButton(
-                icon = GastosIcons.Add,
-                contentDescription = "Create budget",
-                onClick = onCreateClick,
-            )
-        },
     ) { innerPadding ->
         when {
             state.isLoading -> GastosLoadingState(modifier = Modifier.padding(innerPadding))
@@ -164,12 +155,22 @@ fun BudgetsContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.smd),
             ) {
                 item(key = "savings_banner") {
-                    GastosSecondaryButton(
-                        text = "Open Savings Goals",
-                        leadingIcon = GastosIcons.Savings,
-                        onClick = onOpenSavingsClick,
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                    )
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        GastosPrimaryButton(
+                            text = "New budget",
+                            onClick = onCreateClick,
+                            modifier = Modifier.weight(1f),
+                        )
+                        GastosSecondaryButton(
+                            text = "Savings Goals",
+                            leadingIcon = GastosIcons.Savings,
+                            onClick = onOpenSavingsClick,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
 
                 if (state.activeBudgets.isNotEmpty()) {
@@ -207,7 +208,7 @@ fun BudgetsContent(
                     }
                 }
 
-                item(key = "fab_spacer") { Spacer(modifier = Modifier.height(72.dp)) }
+                item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(spacing.lg)) }
             }
         }
     }
