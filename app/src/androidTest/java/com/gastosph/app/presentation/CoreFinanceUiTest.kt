@@ -67,7 +67,7 @@ class CoreFinanceUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Total Balance (PHP)").assertIsDisplayed()
+        composeRule.onNodeWithText("Total Balance").assertIsDisplayed()
         composeRule.onNodeWithText("Cash Wallet").assertIsDisplayed()
         composeRule.onNodeWithText("Trash (1)").assertIsDisplayed()
         composeRule.onNodeWithText("USD (1)").performClick()

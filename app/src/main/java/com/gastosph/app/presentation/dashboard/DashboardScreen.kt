@@ -204,7 +204,7 @@ fun DashboardContent(
                 state.activeSummary?.let { summary ->
                     item(key = "hero_summary") {
                         GastosHeroSummaryCard(
-                            title = "Total Balance (${summary.currency.code})",
+                            title = "Total Balance",
                             periodLabel = summary.periodLabel,
                             primaryAmount = summary.totalBalance,
                             incomeTotal = summary.periodIncome,
