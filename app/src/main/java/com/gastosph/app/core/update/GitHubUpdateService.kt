@@ -2,7 +2,10 @@ package com.gastosph.app.core.update
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.gastosph.app.BuildConfig
@@ -125,11 +128,25 @@ class GitHubUpdateService @Inject constructor(
             }
         }
 
-        // Verify downloaded archive matches our own package ID before offering to install.
-        val archiveInfo = context.packageManager.getPackageArchiveInfo(tempFile.absolutePath, 0)
-        if (archiveInfo != null && archiveInfo.packageName != context.packageName) {
+        // Verify downloaded archive targets GastosPH release package ID before offering to install.
+        val archiveInfo = readArchivePackageInfo(tempFile)
+        if (archiveInfo != null && archiveInfo.packageName != RELEASE_PACKAGE_NAME) {
             tempFile.delete()
             throw SecurityException("Downloaded APK package (${archiveInfo.packageName}) does not match GastosPH.")
+        }
+
+        // If com.gastosph.app is already installed, verify signing key compatibility up front so we
+        // show a clear message instead of Android's generic "package conflicts with an existing package".
+        val installedReleaseInfo = readInstalledPackageInfo(RELEASE_PACKAGE_NAME)
+        if (archiveInfo != null && installedReleaseInfo != null) {
+            val archiveCerts = extractSigningCertSha256Set(archiveInfo)
+            val installedCerts = extractSigningCertSha256Set(installedReleaseInfo)
+            if (archiveCerts.isNotEmpty() && installedCerts.isNotEmpty() && archiveCerts != installedCerts) {
+                tempFile.delete()
+                throw SecurityException(
+                    "Signing key mismatch: the installed GastosPH app was signed with a different key (for example, a debug or older test build). Export an encrypted backup in Settings, uninstall the current app, then install the latest release APK from GitHub.",
+                )
+            }
         }
 
         if (targetFile.exists()) targetFile.delete()
@@ -206,7 +223,62 @@ class GitHubUpdateService @Inject constructor(
         throw IOException("Too many HTTP redirects while contacting GitHub.")
     }
 
+    @Suppress("DEPRECATION")
+    private fun readArchivePackageInfo(apkFile: File): PackageInfo? {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageArchiveInfo(
+                apkFile.absolutePath,
+                PackageManager.PackageInfoFlags.of(flags.toLong()),
+            )
+        } else {
+            context.packageManager.getPackageArchiveInfo(apkFile.absolutePath, flags)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun readInstalledPackageInfo(packageName: String): PackageInfo? = runCatching {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            PackageManager.GET_SIGNATURES
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            context.packageManager.getPackageInfo(
+                packageName,
+                PackageManager.PackageInfoFlags.of(flags.toLong()),
+            )
+        } else {
+            context.packageManager.getPackageInfo(packageName, flags)
+        }
+    }.getOrNull()
+
+    @Suppress("DEPRECATION")
+    private fun extractSigningCertSha256Set(packageInfo: PackageInfo): Set<String> {
+        val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val signingInfo = packageInfo.signingInfo ?: return emptySet()
+            if (signingInfo.hasMultipleSigners()) {
+                signingInfo.apkContentsSigners
+            } else {
+                signingInfo.signingCertificateHistory
+            }
+        } else {
+            packageInfo.signatures
+        } ?: return emptySet()
+
+        val md = MessageDigest.getInstance("SHA-256")
+        return signatures.map { sig ->
+            md.reset()
+            md.digest(sig.toByteArray()).joinToString("") { "%02x".format(it.toInt() and 0xFF) }
+        }.toSet()
+    }
+
     companion object {
+        private const val RELEASE_PACKAGE_NAME = "com.gastosph.app"
         private const val UPDATES_DIR = "updates"
         private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
         private const val TIMEOUT_MS = 15_000

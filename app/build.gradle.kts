@@ -61,6 +61,12 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Isolate debug installs from the signed GitHub Release package (com.gastosph.app)
+            // so Android Studio debug builds never conflict with in-app release updates.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
