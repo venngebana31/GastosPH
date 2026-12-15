@@ -21,6 +21,7 @@ The authoritative requirements, architecture and database design are in
 | minSdk / targetSdk / compileSdk | 26 / 36 / 37 |
 | Language | Kotlin (AGP 9 built-in Kotlin support) |
 | UI | Jetpack Compose + Material 3 |
+| Persistence | Room 2.8.5 + SQLCipher 4.21.0 (encrypted at rest) + DataStore 1.3.0 |
 | Architecture | MVVM + Clean Architecture principles |
 | DI | Hilt (KSP) |
 | Navigation | Navigation Compose (type-safe routes) |
@@ -64,10 +65,16 @@ app/src/main/java/com/gastosph/app/
   core/
     common/                 dispatcher qualifiers, shared utilities, DI modules
     designsystem/           theme (colors, typography, shapes, spacing), icons, components
+    money/                  exact integer minor-unit Money, ISO 4217 CurrencyCode, parser, formatter
+    security/               Android Keystore AES-GCM cipher, DB key manager, PBKDF2 PIN hasher, lockout policy
+    time/                   injectable ClockProvider, UTC epoch + ISO LocalDate strategy
+  data/
+    datastore/              local profile preferences & non-plaintext security metadata
+    local/                  Room v1 database (SQLCipher), 10 entities, 7 DAOs, converters, relations, default seeder
   presentation/
     navigation/             routes, top-level destinations, NavHost, root scaffold
     dashboard/ transactions/ reports/ budgets/ settings/   feature screens
-  (data/ and domain/ are added from Phase 3 onward)
+  (domain/ repositories & use cases are added starting in Phase 5)
 ```
 
 Layer rules (spec §7.3):
@@ -88,11 +95,12 @@ Layer rules (spec §7.3):
 Defined in `gradle/libs.versions.toml`, verified 2026-12-15:
 AGP 9.3.3, Gradle 9.5.0, Kotlin 2.4.21, KSP 2.3.15, Hilt 2.61, Compose BOM 2026.09.00,
 Navigation Compose 2.10.2, Lifecycle 2.11.1, Activity Compose 1.13.0, Core KTX 1.19.1,
-kotlinx-serialization 1.13.0, Coroutines 1.11.0. Tests: JUnit 4.13.2, MockK 1.14.13,
-Turbine 1.2.1, AndroidX Test, Compose UI Test.
+kotlinx-serialization 1.13.0, Coroutines 1.11.0, Room 2.8.5, SQLite KTX 2.7.1,
+SQLCipher for Android 4.21.0, DataStore Preferences 1.3.0. Tests: JUnit 4.13.2,
+MockK 1.14.13, Turbine 1.2.1, Room Testing, AndroidX Test, Compose UI Test.
 
-Room, DataStore, WorkManager, CameraX, ML Kit, Biometric, SQLCipher and charts are
-added (with fresh version checks) in the phases that need them.
+WorkManager, CameraX, ML Kit, Biometric and charts are added (with fresh version checks)
+in the phases that need them.
 
 ---
 
@@ -106,5 +114,5 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Currently: **Phase 1–2 (environment +
-architecture foundation)**. No financial feature is implemented yet.
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 3 (database &
+security foundation)**. UI features begin after Phase 4 (design system).
