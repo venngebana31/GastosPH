@@ -114,5 +114,5 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 3 (database &
-security foundation)**. UI features begin after Phase 4 (design system).
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 4 (design system)**.
+Core financial features (wallets, categories, transactions, trash, dashboard) begin in Phase 5.

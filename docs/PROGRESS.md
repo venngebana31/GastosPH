@@ -10,8 +10,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 1 | Environment & repository | ✅ |
 | 2 | Architecture foundation (package, SDKs, versions, Hilt, navigation skeleton, README) | ✅ |
 | 3 | Database & security foundation (money/date models, Room schema, encryption strategy) | ✅ (unit tests verified; `androidTest` DB/SQLCipher tests compiled, awaiting emulator/device run) |
-| 4 | Design system | ⬜ — open decision OD-019 (final fonts) |
-| 5 | Core finance: wallets, categories, transactions, trash, dashboard | ⬜ |
+| 4 | Design system | ✅ (platform Serif/SansSerif kept swappable while OD-019 remains open; UI tests compiled, awaiting emulator/device) |
+| 5 | Core finance: wallets, categories, transactions, trash, dashboard | ⬜ — open decisions OD-005 (transfers), OD-011 (trash retention) |
 | 6 | Budgets & savings | ⬜ |
 | 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ⬜ |
 | 8 | Reports & recurring reminders | ⬜ |
@@ -108,3 +108,35 @@ OD-007, OD-014, OD-015, OD-016 (see `docs/DECISIONS.md`).
 
 ### Next phase
 Phase 4 — Design system (finalize font selection OD-019, refined palette tokens, cards, inputs, dialogs, empty/loading/error states, financial summary components).
+
+---
+
+## 2026-12-15 — Phase 4 (Design system)
+
+### Files created / refined
+| File | Responsibility |
+|---|---|
+| `core/designsystem/theme/Color.kt`, `Type.kt`, `Theme.kt` | Forest-green & warm-ivory Material 3 scheme, `GastosExtendedColors` (hero/income/expense/warning/progress/divider), serif headings + tabular-numeral `GastosTextStyles`, spacing/elevation/icon-size tokens |
+| `core/designsystem/icon/GastosIcons.kt` | Expanded restrained outline vector icon set covering all app domains without `material-icons-extended` bloat |
+| `core/designsystem/component/GastosButtons.kt` | Primary, secondary, text, destructive (NFR-UX-004), and floating action buttons with 48dp+ touch targets |
+| `core/designsystem/component/GastosTextFields.kt` | Standard text field, currency-prefixed `GastosAmountField` (tabular numerals), and `GastosSearchBar` |
+| `core/designsystem/component/GastosCards.kt` | `GastosCard`, editorial forest-green `GastosHeroSummaryCard`, `GastosSectionHeader`, `GastosDivider` |
+| `core/designsystem/component/GastosChrome.kt` | Warm-ivory `GastosTopBar` with serif title, optional back action, and hairline divider |
+| `core/designsystem/component/GastosTransactionItem.kt` | `GastosMoneyText` (explicit ISO currency) and accessible `GastosTransactionRow` with receipt indicator |
+| `core/designsystem/component/GastosProgress.kt` | Exact integer/`BigDecimal` `FinancialProgressMetrics`, `GastosProgressBar`, `GastosBudgetProgressCard`, `GastosSavingsGoalCard` |
+| `core/designsystem/component/GastosDialogs.kt` | `GastosConfirmDialog` (standard + destructive) and `GastosBottomSheet` |
+| `core/designsystem/component/GastosStates.kt` | Consistent `GastosLoadingState`, `GastosEmptyState`, and `GastosErrorState` views |
+| `presentation/navigation/GastosPhRoot.kt`, `FeaturePlaceholder.kt` | Updated to consume finalized design-system tokens and `GastosTopBar`/`GastosCard` |
+| `app/src/test/.../FinancialProgressMetricsTest.kt` | Unit tests for exact progress math, threshold transitions, zero target, and currency mismatch |
+| `app/src/androidTest/.../GastosDesignSystemComponentsTest.kt` | Compose UI tests for hero card, transaction row, budget progress, confirm dialog, empty/error states |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **28/28 passed, 0 failed, 0 skipped**.
+- Instrumentation tests (`GastosDesignSystemComponentsTest`, `GastosPhRootTest`, `GastosDatabaseTest`, `EncryptedDatabaseTest`): compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Open items carried forward
+- **OD-019 (Fonts):** Platform Serif/SansSerif retained cleanly in `Type.kt` so no unapproved font dependency was added; swappable in one place if bundled fonts (e.g., Lora + Inter) are approved later.
+
+### Next phase
+Phase 5 — Core finance (domain models, repositories, use cases, ViewModels, and Compose screens for Wallets, Categories, Income/Expense Transactions, Search/Filters, Trash/Restore, and Dashboard).
