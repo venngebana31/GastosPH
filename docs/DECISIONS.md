@@ -18,8 +18,8 @@ phase that depends on it).
 | OD-009 | Savings contribution ↔ wallet | **Resolved** 2026-12-15 | Tracking-only contributions (never silently deduct or duplicate wallet expenses, per FR-SAV-006) | — |
 | OD-010 | Recurrence rule format & month-end | Open | Recommend structured enum (DAILY/WEEKLY/MONTHLY/YEARLY + interval); month-end clamps to last day of month | Phase 8 |
 | OD-011 | Trash retention / permanent delete | **Resolved** 2026-12-15 | Transaction-only trash; items stay until explicitly restored or permanently deleted by the user (no automatic purge) | — |
-| OD-012 | Receipt image retention | Open | Recommend image deleted only on permanent transaction deletion | Phase 7 |
-| OD-013 | Quantity precision & line rounding | Open | Recommend quantity stored as scaled `Long` (3 decimals); line total = HALF_EVEN rounding to minor units | Phase 7 |
+| OD-012 | Receipt image retention | **Resolved** 2026-12-15 | Private app-storage images (`filesDir/receipts/`) are retained while active or in trash and deleted only when the linked transaction is permanently deleted | — |
+| OD-013 | Quantity precision & line rounding | **Resolved** 2026-12-15 | Exact `BigDecimal` quantity up to 3 decimal places (`ReceiptQuantity`, never `Float`/`Double`); descriptive line totals rounded `HALF_EVEN` to currency minor units | — |
 | OD-014 | PIN retry policy & forgotten PIN | **Resolved** 2026-12-15 | Escalating delays (0s for attempts 1–4; 30s on 5th, doubling up to 15 min cap); never wipes data; forgotten PIN requires reinstall + restoring from encrypted backup (`PinAttemptPolicy`) | — |
 | OD-015 | Database encryption library | **Resolved** 2026-12-15 | SQLCipher for Android (`net.zetetic:sqlcipher-android:4.21.0`, BSD-style Community Edition) with Room `SupportOpenHelperFactory` (`DatabaseModule`) | — |
 | OD-016 | DB key lifecycle | **Resolved** 2026-12-15 | Random 256-bit DB key wrapped via Android Keystore AES-256-GCM (`AndroidKeystoreCipher` + `DatabaseKeyManager`); independent of PIN; device-bound; cross-device portability via encrypted backups | — |

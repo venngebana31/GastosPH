@@ -43,3 +43,8 @@ data object SavingsRoute
 
 @Serializable
 data class SavingsGoalDetailRoute(val goalId: Long)
+
+// Phase 7 destination (Offline Receipt Scanner).
+
+@Serializable
+data object ReceiptScannerRoute

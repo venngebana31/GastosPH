@@ -8,6 +8,7 @@ import androidx.navigation.compose.composable
 import com.gastosph.app.presentation.budgets.BudgetsScreen
 import com.gastosph.app.presentation.categories.CategoriesScreen
 import com.gastosph.app.presentation.dashboard.DashboardScreen
+import com.gastosph.app.presentation.receipts.ReceiptScannerScreen
 import com.gastosph.app.presentation.reports.ReportsScreen
 import com.gastosph.app.presentation.savings.SavingsGoalDetailScreen
 import com.gastosph.app.presentation.savings.SavingsScreen
@@ -32,6 +33,7 @@ fun GastosNavHost(
         composable<DashboardRoute> {
             DashboardScreen(
                 onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
+                onScanReceiptClick = { navController.navigate(ReceiptScannerRoute) },
                 onOpenWalletsClick = { navController.navigate(WalletsRoute) },
                 onOpenCategoriesClick = { navController.navigate(CategoriesRoute) },
                 onOpenSavingsClick = { navController.navigate(SavingsRoute) },
@@ -45,6 +47,7 @@ fun GastosNavHost(
         composable<TransactionsRoute> {
             TransactionsScreen(
                 onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
+                onScanReceiptClick = { navController.navigate(ReceiptScannerRoute) },
                 onTransactionClick = { id -> navController.navigate(TransactionDetailRoute(id)) },
                 onOpenTrashClick = { navController.navigate(TrashRoute) },
             )
@@ -87,6 +90,16 @@ fun GastosNavHost(
         composable<SavingsGoalDetailRoute> {
             SavingsGoalDetailScreen(
                 onNavigateBack = { navController.popBackStack() },
+            )
+        }
+        composable<ReceiptScannerRoute> {
+            ReceiptScannerScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onCreateWalletClick = { navController.navigate(WalletsRoute) },
+                onSavedTransaction = { txnId ->
+                    navController.popBackStack()
+                    navController.navigate(TransactionDetailRoute(txnId))
+                },
             )
         }
     }

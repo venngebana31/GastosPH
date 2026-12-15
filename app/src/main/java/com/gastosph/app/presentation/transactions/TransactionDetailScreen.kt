@@ -31,8 +31,10 @@ import com.gastosph.app.core.designsystem.component.GastosTopBar
 import com.gastosph.app.core.designsystem.component.MoneyTone
 import com.gastosph.app.core.designsystem.icon.GastosIcons
 import com.gastosph.app.core.designsystem.theme.GastosTheme
+import com.gastosph.app.core.money.MoneyFormatter
 import com.gastosph.app.core.time.DateTimeStrategy
 import com.gastosph.app.domain.model.TransactionKind
+import com.gastosph.app.presentation.receipts.ReceiptImageThumbnail
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -114,6 +116,69 @@ fun TransactionDetailScreen(
                         }
                         if (txn.hasReceipt) {
                             DetailRow(label = "Receipt", value = "Attached")
+                        }
+                    }
+
+                    // Linked receipt details & descriptive line items (FR-RCP-009..012)
+                    state.receipt?.let { receipt ->
+                        GastosCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                                Text(
+                                    text = "Receipt",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                state.receiptImageAbsolutePath?.let { path ->
+                                    ReceiptImageThumbnail(filePath = path)
+                                }
+                                receipt.storeName?.let { store ->
+                                    DetailRow(label = "Store", value = store)
+                                }
+                                receipt.purchaseDate?.let { date ->
+                                    DetailRow(label = "Purchase date", value = date.format(DetailDateFormatter))
+                                }
+                                DetailRow(
+                                    label = "Receipt total",
+                                    value = MoneyFormatter.formatWithCode(receipt.totalAmount),
+                                )
+
+                                if (receipt.items.isNotEmpty()) {
+                                    GastosDivider()
+                                    Text(
+                                        text = "Items (${receipt.items.size})",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                    receipt.items.forEach { item ->
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.SpaceBetween,
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(
+                                                    text = item.itemName,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = MaterialTheme.colorScheme.onSurface,
+                                                )
+                                                Text(
+                                                    text = "${item.quantity.storageText} × ${MoneyFormatter.formatWithCode(item.unitPrice)}",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                            GastosMoneyText(
+                                                money = item.lineTotal,
+                                                style = GastosTheme.textStyles.amountRow,
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "Items are descriptive details only and do not add separate wallet expenses.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
                         }
                     }
 
