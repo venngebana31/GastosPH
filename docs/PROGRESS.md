@@ -15,8 +15,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 6 | Budgets & savings | ✅ (43/43 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
 | 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ✅ (48/48 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
 | 8 | Reports & recurring reminders | ✅ (53/53 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
-| 9 | Security: PIN, biometric, lock lifecycle, Keystore | ⬜ (core Keystore/PBKDF2/lockout built in Phase 3; onboarding, lock screen, inactivity/background lock & BiometricPrompt UI next) |
-| 10 | Encrypted backup & restore | ⬜ |
+| 9 | Security: PIN, biometric, lock lifecycle, Keystore | ✅ (58/58 JVM unit tests verified; merged manifest verified offline; UI/DB tests compiled) |
+| 10 | Encrypted backup & restore | ⬜ — open decisions OD-017 (container format & crypto params), OD-018 (replace vs merge) |
 | 11 | QA & release | ⬜ |
 
 ---
@@ -261,3 +261,32 @@ Phase 8 — Reports & Recurring Reminders (daily/weekly/monthly/yearly/custom-pe
 
 ### Next phase
 Phase 9 — Security & Onboarding (first-launch local setup flow, PIN unlock screen with escalating lockout countdown, AndroidX BiometricPrompt optional fingerprint unlock, automatic 60-second inactivity lock & background lock, and Settings screen for PIN change, biometric toggle, and reminder preferences).
+
+---
+
+## 2026-12-15 — Phase 9 (Security, onboarding & settings)
+
+### Dependencies added (`gradle/libs.versions.toml`)
+- AndroidX Biometric `1.4.0` (`androidx.biometric:biometric`)
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `core/security/SessionLockManager.kt` | Cold-start locked state, 60-second inactivity auto-lock (FR-AUTH-004), immediate background lock (FR-AUTH-005), activity ping |
+| `core/security/BiometricAuthHelper.kt` | AndroidX `BiometricPrompt` (`BIOMETRIC_STRONG`) wrapper with PIN fallback; never touches raw biometric data |
+| `domain/repository/SecurityAuthRepository.kt`, `data/repository/SecurityAuthRepositoryImpl.kt`, `RepositoryModule.kt` | Domain abstraction over local profile & non-plaintext PIN/lockout metadata |
+| `domain/usecase/AuthAndOnboardingUseCases.kt` | `CompleteInitialSetupUseCase`, `VerifyPinUseCase` (escalating lockout, zero data wipe), `ChangePinUseCase` (verifies current PIN first) |
+| `presentation/onboarding/OnboardingViewModel.kt`, `OnboardingScreen.kt` | First-launch local setup (optional name, required currency defaulting to PHP, optional monthly income, required 4–6 digit PIN, optional biometric toggle; zero account/email/cloud fields) |
+| `presentation/authentication/AppGateViewModel.kt`, `LockViewModel.kt`, `LockScreen.kt` | Cold-start gate, PIN unlock screen with lockout countdown, biometric prompt button, and transparent forgotten-PIN policy dialog |
+| `presentation/settings/SettingsViewModel.kt`, `SettingsScreen.kt` | Profile summary, Change PIN bottom sheet, biometric toggle, Lock Now, local reminder toggles/thresholds (updating WorkManager), Android 13+ notification permission prompt, and Backup entry point |
+| `MainActivity.kt` | Upgraded to `FragmentActivity` for `BiometricPrompt`, wires `AppGateViewModel`, tracks touch/key activity, enforces 60s inactivity watcher and `onStop()` background lock |
+| `app/src/test/.../SessionLockManagerTest.kt`, `AuthAndOnboardingUseCasesTest.kt`, `app/src/androidTest/.../OnboardingAndLockUiTest.kt` | Unit tests for cold-start/inactivity/background lock, onboarding validation, lockout enforcement, and PIN change; Compose UI tests |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **58/58 passed, 0 failed, 0 skipped**.
+- Merged debug manifest verified: **zero `INTERNET` or `ACCESS_NETWORK_STATE` permissions**.
+- Instrumentation tests compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Next phase
+Phase 10 — Encrypted Local Backup & Restore (SAF user-selected export/import, password-based KDF separate from app PIN, AES-256-GCM authenticated encryption, versioned manifest + receipt image archiving, integrity validation, and atomic restore with rollback on failure).
