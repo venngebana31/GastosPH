@@ -63,6 +63,7 @@ app/src/main/java/com/gastosph/app/
   GastosPhApp.kt            @HiltAndroidApp application
   MainActivity.kt           single activity, hosts Compose
   core/
+    backup/                 portable .gastosph PBKDF2-HMAC-SHA256 + AES-256-GCM backup container
     common/                 dispatcher qualifiers, shared utilities, DI modules
     designsystem/           theme (colors, typography, shapes, spacing), icons, components
     files/                  private app-storage receipt image management
@@ -72,8 +73,9 @@ app/src/main/java/com/gastosph/app/
     security/               Android Keystore AES-GCM cipher, DB key manager, PBKDF2 PIN hasher, lockout policy
     time/                   injectable ClockProvider, UTC epoch + ISO LocalDate strategy
   data/
+    backup/                 versioned backup manifest, ZIP archive codec, integrity validator, atomic restore repo
     datastore/              local profile preferences & non-plaintext security metadata
-    local/                  Room v1 database (SQLCipher), 10 entities, 7 DAOs, converters, relations, default seeder
+    local/                  Room v1 database (SQLCipher), 10 entities, 8 DAOs, converters, relations, default seeder
     mapper/ repository/     entity↔domain mappers and Hilt repository implementations
   domain/
     model/ repository/ usecase/   pure Kotlin business models, abstractions, and use cases
@@ -95,8 +97,8 @@ Layer rules (spec §7.3):
 - `INTERNET` and `ACCESS_NETWORK_STATE` permissions are **explicitly removed** in the
   manifest (`tools:node="remove"`), so no library can silently add network access.
 - `allowBackup="false"` plus data-extraction rules exclude all data from Android
-  Auto Backup / Google cloud backup and device-to-device transfer. Backups will be
-  manual and encrypted (Phase 10).
+  Auto Backup / Google cloud backup and device-to-device transfer. Backups are
+  manual, local, and password-encrypted (`.gastosph`).
 
 ---
 
@@ -121,6 +123,5 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 9 (security,
-first-launch setup, PIN/biometric unlock, auto-lock & settings)**. Encrypted local backup
-and restore begins in Phase 10.
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 10 (encrypted local
+backup & restore)**. Final QA, release-build verification, and handover remain in Phase 11.

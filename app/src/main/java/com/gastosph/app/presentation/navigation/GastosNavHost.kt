@@ -13,6 +13,7 @@ import com.gastosph.app.presentation.recurring.RecurringScreen
 import com.gastosph.app.presentation.reports.ReportsScreen
 import com.gastosph.app.presentation.savings.SavingsGoalDetailScreen
 import com.gastosph.app.presentation.savings.SavingsScreen
+import com.gastosph.app.presentation.settings.BackupScreen
 import com.gastosph.app.presentation.settings.SettingsScreen
 import com.gastosph.app.presentation.transactions.TransactionDetailScreen
 import com.gastosph.app.presentation.transactions.TransactionEditorScreen
@@ -60,7 +61,11 @@ fun GastosNavHost(
                 onOpenSavingsClick = { navController.navigate(SavingsRoute) },
             )
         }
-        composable<SettingsRoute> { SettingsScreen() }
+        composable<SettingsRoute> {
+            SettingsScreen(
+                onOpenBackupClick = { navController.navigate(BackupRoute) },
+            )
+        }
 
         composable<WalletsRoute> {
             WalletsScreen(onNavigateBack = { navController.popBackStack() })
@@ -108,6 +113,11 @@ fun GastosNavHost(
             RecurringScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onCreateWalletClick = { navController.navigate(WalletsRoute) },
+            )
+        }
+        composable<BackupRoute> {
+            BackupScreen(
+                onNavigateBack = { navController.popBackStack() },
             )
         }
     }

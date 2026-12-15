@@ -4,6 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.gastosph.app.data.local.converter.GastosTypeConverters
+import com.gastosph.app.data.local.dao.BackupDao
 import com.gastosph.app.data.local.dao.BudgetDao
 import com.gastosph.app.data.local.dao.CategoryDao
 import com.gastosph.app.data.local.dao.ReceiptDao
@@ -54,6 +55,7 @@ abstract class GastosDatabase : RoomDatabase() {
     abstract fun budgetDao(): BudgetDao
     abstract fun savingsGoalDao(): SavingsGoalDao
     abstract fun recurringDao(): RecurringDao
+    abstract fun backupDao(): BackupDao
 
     companion object {
         const val DATABASE_NAME = "gastosph.db"
