@@ -356,7 +356,6 @@ class ReceiptScannerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
-        super.onCleared()
         if (!promotedSuccessfully) {
             activeStagingFile?.takeIf { it.exists() }?.delete()
         }

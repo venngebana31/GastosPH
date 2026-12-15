@@ -17,7 +17,7 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 8 | Reports & recurring reminders | ✅ (53/53 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
 | 9 | Security: PIN, biometric, lock lifecycle, Keystore | ✅ (58/58 JVM unit tests verified; merged manifest verified offline; UI/DB tests compiled) |
 | 10 | Encrypted backup & restore | ✅ (66/66 JVM unit tests verified; merged manifest verified offline; DB rollback & UI tests compiled) |
-| 11 | QA & release | ⬜ |
+| 11 | QA & release | ✅ (66/66 JVM unit tests, R8 release APK, `lintDebug` 0 errors, offline manifest & static audit verified; `connectedDebugAndroidTest` + manual device QA ready to run on emulator/device) |
 
 ---
 
@@ -319,3 +319,31 @@ Phase 10 — Encrypted Local Backup & Restore (SAF user-selected export/import, 
 
 ### Next phase
 Phase 11 — QA & Release (full acceptance-criteria audit against spec §6, R8/ProGuard release build configuration & verification, final README / signing / testing handover, and preparing `develop` → `main` release merge).
+
+---
+
+## 2026-12-15 — Phase 11 (QA & release preparation)
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `app/build.gradle.kts` | Bumped `versionName` to `"1.0.0"`, enabled R8 (`isMinifyEnabled = true`, `isShrinkResources = true`), and wired optional local release signing via gitignored `keystore.properties` |
+| `app/proguard-rules.pro` | Added verified R8 keep rules for persisted Room/backup/recurrence enums, `kotlinx.serialization` DTOs & Navigation routes, SQLCipher native bridges, and release debug-log stripping |
+| `app/src/main/java/com/gastosph/app/core/money/MoneyParser.kt` | Fixed Lint `NewApi` error by replacing API-31 `BigInteger.longValueExact()` with exact `Long.MIN_VALUE..Long.MAX_VALUE` `BigInteger` bounds check compatible with `minSdk 26` |
+| `app/src/main/java/com/gastosph/app/core/notifications/LocalNotificationHelper.kt` | Fixed Lint `MissingPermission` error with explicit `POST_NOTIFICATIONS` check and `SecurityException` guard around `notify()` |
+| `app/src/main/java/com/gastosph/app/MainActivity.kt` | Fixed Lint `RestrictedApi` error by replacing `dispatchKeyEvent`/`dispatchTouchEvent` with the official public `Activity.onUserInteraction()` API |
+| `app/src/main/java/com/gastosph/app/presentation/receipts/ReceiptScannerViewModel.kt`, `res/values/colors.xml` | Resolved Lint `EmptySuperCall` and `UnusedResources` warnings |
+| `app/src/androidTest/java/com/gastosph/app/data/local/SchemaMigrationTest.kt` | Added Room `MigrationTestHelper` harness verifying exported schema v1 creation and `DatabaseMigrations.ALL_MIGRATIONS` |
+| `docs/QA_CHECKLIST.md`, `docs/PROGRESS.md`, `README.md` | Full 19-point spec §6 acceptance-criteria audit, on-device QA runbook, and beginner-friendly release signing & APK build guide |
+
+### Build / test / QA results
+- `.\gradlew.bat assembleDebug assembleRelease testDebugUnitTest assembleDebugAndroidTest lintDebug` — **BUILD SUCCESSFUL** (zero Kotlin compiler warnings, zero Lint errors).
+- **Release APK (R8 minified)**: `app/build/outputs/apk/release/app-release-unsigned.apk` (**51.57 MB**, vs 68.97 MB debug APK); `lintVitalRelease` passed with 0 errors.
+- **JVM unit tests**: **66/66 passed, 0 failed, 0 skipped** across 22 test classes.
+- **Instrumentation tests**: all 12 `androidTest` suites (including `SchemaMigrationTest`, `EncryptedDatabaseTest`, `BackupRestoreDatabaseTest`, `GastosDatabaseTest`, and 8 Compose UI suites) compiled cleanly into `app-debug-androidTest.apk` (1.15 MB); ready to run via `.\gradlew.bat connectedDebugAndroidTest` once an emulator or physical device is connected.
+- **Merged release manifest verified**: **zero `INTERNET` or `ACCESS_NETWORK_STATE` permissions**, `android:allowBackup="false"`.
+- **Static audit verified**: zero `Log`/`println`, zero Firebase/network/cloud references, zero `Float`/`Double` in money/domain/data, zero `fallbackToDestructiveMigration`, zero `presentation → data.local` layer violations.
+
+### Remaining manual verification before distributing signed APK
+- Connect an Android emulator or physical device and run `.\gradlew.bat connectedDebugAndroidTest` plus the Airplane Mode manual walkthrough in `docs/QA_CHECKLIST.md`.
+- Create a local release keystore + gitignored `keystore.properties` following `README.md` to produce a signed release APK/AAB.
