@@ -91,6 +91,7 @@ app/src/main/java/com/gastosph/app/
     ocr/                    bundled offline ML Kit text recognition wrapper
     security/               Android Keystore AES-GCM cipher, DB key manager, PBKDF2 PIN hasher, lockout policy
     time/                   injectable ClockProvider, UTC epoch + ISO LocalDate strategy
+    update/                 read-only GitHub Releases updater, semver comparator, SHA-256 verifier & APK installer
   data/
     backup/                 versioned backup manifest, ZIP archive codec, integrity validator, atomic restore repo
     datastore/              local profile preferences & non-plaintext security metadata
@@ -112,12 +113,38 @@ Layer rules (spec §7.3):
 - Room entities are mapped to domain models; ViewModels expose immutable `StateFlow`.
 - Money is never `Float`/`Double` — integer minor units + ISO 4217 currency code.
 
-### Privacy safeguards already in place
-- `INTERNET` and `ACCESS_NETWORK_STATE` permissions are **explicitly removed** in the
-  manifest (`tools:node="remove"`), so no library can silently add network access.
+### Privacy safeguards in place
+- All financial data (Room + SQLCipher DB, wallets, transactions, receipts, PIN, backups)
+  stays **100% offline and local-only** — nothing is ever uploaded or synced.
+- `INTERNET` and `REQUEST_INSTALL_PACKAGES` are used **strictly** for read-only
+  GitHub Releases update checks (`https://api.github.com/repos/venngebana31/GastosPH/releases/latest`)
+  and downloading SHA-256-verified `.apk` updates into an isolated `FileProvider` cache folder.
 - `allowBackup="false"` plus data-extraction rules exclude all data from Android
   Auto Backup / Google cloud backup and device-to-device transfer. Backups are
   manual, local, and password-encrypted (`.gastosph`).
+
+---
+
+## Publishing to GitHub & Automatic In-App Updates
+
+This repository includes [`.github/workflows/release.yml`](.github/workflows/release.yml),
+which automatically runs unit tests + Lint, builds a signed R8 release APK, computes
+`sha256.txt`, and publishes a GitHub Release whenever you push a version tag (`v*`).
+
+1. **Create a public repository** named `GastosPH` under your GitHub account (`venngebana31`).
+   *(If you use a different username or repo name, update `GITHUB_OWNER` and `GITHUB_REPO` in `app/build.gradle.kts`.)*
+2. **Add your signing keystore to GitHub Secrets (once)** — in your GitHub repo open
+   **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `RELEASE_KEYSTORE_BASE64` — Base64 string of your `.jks` file (`[Convert]::ToBase64String([IO.File]::ReadAllBytes("gastosph-release.jks")) | Set-Clipboard` in PowerShell)
+   - `RELEASE_KEYSTORE_PASSWORD`
+   - `RELEASE_KEY_ALIAS`
+   - `RELEASE_KEY_PASSWORD`
+3. **Publish a new update anytime:** commit your changes, push a new tag (for example `v1.0.1`), and GitHub Actions will build and publish the release automatically:
+   ```powershell
+   git tag v1.0.1
+   git push origin v1.0.1
+   ```
+   The next time you open **GastosPH** (or tap **Settings → Check for updates**), an **Update now** button appears automatically to download, verify SHA-256, and install the new version while keeping all your local data intact.
 
 ---
 

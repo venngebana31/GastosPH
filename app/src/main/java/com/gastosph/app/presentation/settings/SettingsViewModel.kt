@@ -1,5 +1,6 @@
 package com.gastosph.app.presentation.settings
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gastosph.app.core.notifications.LocalNotificationHelper
@@ -7,6 +8,8 @@ import com.gastosph.app.core.notifications.ReminderScheduler
 import com.gastosph.app.core.security.BiometricAuthHelper
 import com.gastosph.app.core.security.BiometricAvailability
 import com.gastosph.app.core.security.SessionLockManager
+import com.gastosph.app.core.update.AppUpdateManager
+import com.gastosph.app.core.update.AppUpdateState
 import com.gastosph.app.data.datastore.LocalProfilePreferences
 import com.gastosph.app.domain.repository.SecurityAuthRepository
 import com.gastosph.app.domain.usecase.ChangePinUseCase
@@ -19,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 data class ChangePinFormState(
@@ -35,6 +39,9 @@ data class SettingsUiState(
     val hasNotificationPermission: Boolean = true,
     val changePinForm: ChangePinFormState? = null,
     val feedbackMessage: String? = null,
+    val currentVersionName: String = "",
+    val githubRepoDisplay: String = "",
+    val updateState: AppUpdateState = AppUpdateState.Idle,
 )
 
 @HiltViewModel
@@ -45,6 +52,7 @@ class SettingsViewModel @Inject constructor(
     private val sessionLockManager: SessionLockManager,
     private val reminderScheduler: ReminderScheduler,
     private val notificationHelper: LocalNotificationHelper,
+    private val appUpdateManager: AppUpdateManager,
 ) : ViewModel() {
 
     private val localState = MutableStateFlow(
@@ -56,18 +64,25 @@ class SettingsViewModel @Inject constructor(
     val uiState: StateFlow<SettingsUiState> = combine(
         securityAuthRepository.profileFlow,
         localState,
-    ) { profile, local ->
+        appUpdateManager.state,
+    ) { profile, local, updateState ->
         SettingsUiState(
             profile = profile,
             biometricAvailability = biometricAuthHelper.checkAvailability(),
             hasNotificationPermission = local.hasNotificationPermission,
             changePinForm = local.changePinForm,
             feedbackMessage = local.feedbackMessage,
+            currentVersionName = appUpdateManager.currentVersionName,
+            githubRepoDisplay = appUpdateManager.githubRepoDisplay,
+            updateState = updateState,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = SettingsUiState(),
+        initialValue = SettingsUiState(
+            currentVersionName = appUpdateManager.currentVersionName,
+            githubRepoDisplay = appUpdateManager.githubRepoDisplay,
+        ),
     )
 
     fun refreshNotificationPermission() {
@@ -149,6 +164,25 @@ class SettingsViewModel @Inject constructor(
 
     fun lockNow() {
         sessionLockManager.lockNow()
+    }
+
+    fun checkForAppUpdates() {
+        appUpdateManager.checkForUpdatesManually()
+    }
+
+    fun downloadAppUpdate() {
+        appUpdateManager.downloadUpdate()
+    }
+
+    fun installDownloadedApk(context: Context, apkFile: File) {
+        val launched = appUpdateManager.launchInstallerOrPermissionSettings(context, apkFile)
+        if (!launched) {
+            localState.update {
+                it.copy(
+                    feedbackMessage = "Enable 'Allow from this source' for GastosPH, then return and tap Install update.",
+                )
+            }
+        }
     }
 
     fun showBackupComingSoon() {
