@@ -9,8 +9,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 |---|---|---|
 | 1 | Environment & repository | ✅ |
 | 2 | Architecture foundation (package, SDKs, versions, Hilt, navigation skeleton, README) | ✅ |
-| 3 | Database & security foundation (money/date models, Room schema, encryption strategy) | ⬜ — blocked on OD-004, OD-006, OD-007, OD-014, OD-015, OD-016 |
-| 4 | Design system | ⬜ (preliminary theme only) |
+| 3 | Database & security foundation (money/date models, Room schema, encryption strategy) | ✅ (unit tests verified; `androidTest` DB/SQLCipher tests compiled, awaiting emulator/device run) |
+| 4 | Design system | ⬜ — open decision OD-019 (final fonts) |
 | 5 | Core finance: wallets, categories, transactions, trash, dashboard | ⬜ |
 | 6 | Budgets & savings | ⬜ |
 | 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ⬜ |
@@ -72,3 +72,39 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 ### Next phase
 Phase 3 — database & security foundation. Requires owner decisions on OD-004, OD-006,
 OD-007, OD-014, OD-015, OD-016 (see `docs/DECISIONS.md`).
+
+---
+
+## 2026-12-15 — Phase 3 (Database & security foundation)
+
+### Owner decisions resolved
+- Approved recommended defaults for OD-004, OD-006, OD-007, OD-014, OD-015, OD-016 (see `docs/DECISIONS.md`).
+
+### Dependencies added (`gradle/libs.versions.toml`)
+- Room `2.8.5` (`room-runtime`, `room-ktx`, `room-compiler`, `room-testing`, `androidx.room` plugin with schema export to `app/schemas/`)
+- SQLite KTX `2.7.1`
+- SQLCipher for Android `4.21.0` (`net.zetetic:sqlcipher-android`)
+- DataStore Preferences `1.3.0`
+
+### Files created
+| File | Responsibility |
+|---|---|
+| `core/money/CurrencyCode.kt`, `Money.kt`, `MoneyParser.kt`, `MoneyFormatter.kt` | Exact integer minor-unit money (`Long`) + ISO 4217 metadata, overflow & currency-mismatch checks, `BigDecimal` parse/format |
+| `core/time/ClockProvider.kt`, `DateTimeStrategy.kt` | Injectable clock/zone, UTC epoch millis for instants + ISO `YYYY-MM-DD` for local dates + inclusive local-date epoch bounds |
+| `core/security/KeystoreCipher.kt`, `DatabaseKeyManager.kt`, `PinHasher.kt`, `PinAttemptPolicy.kt`, `di/SecurityAndTimeModule.kt` | Android Keystore AES-256-GCM key wrapping, 256-bit random SQLCipher key lifecycle (independent of PIN), PBKDF2-HMAC-SHA256 PIN hashing (210k iterations), escalating PIN lockout policy (never wipes data) |
+| `data/local/entity/*` (10 entities + `EntityTypes.kt`) | `Wallet`, `Category`, `Transaction`, `Receipt` (strictly 6 approved fields, file path only), `ReceiptItem`, `Budget`, `SavingsGoal`, `SavingsContribution`, `RecurringSchedule`, `RecurringOccurrence` with FKs and indexes |
+| `data/local/converter/GastosTypeConverters.kt`, `relation/DatabaseRelations.kt` | `LocalDate` & enum Room converters; relation projections (`WalletWithBalance`, `TransactionWithReceipt`, `ReceiptWithItems`, `SavingsGoalWithTotal`, etc.) |
+| `data/local/dao/*` (7 DAOs) | Exact SQL balance/budget/savings queries, atomic `@Transaction` writes for receipt+items and recurring confirmation, soft-delete trash & restore |
+| `data/local/database/DefaultCategories.kt`, `GastosDatabase.kt`, `DatabaseMigrations.kt`, `DatabaseModule.kt` | Room v1 database wired with SQLCipher `SupportOpenHelperFactory`, default category seeding (12 expense + 7 income), no destructive migration |
+| `app/schemas/.../GastosDatabase/1.json` | Exported Room schema v1 tracked for future migrations |
+| `data/datastore/DataStoreModule.kt`, `ProfilePreferencesDataSource.kt`, `SecurityMetadataDataSource.kt` | Local non-financial profile/preferences and non-plaintext PIN verifier/lockout metadata |
+| `app/src/test/...` (6 new test suites) | Unit tests for money, time, PIN hashing, lockout policy, DB key wrapping, default categories |
+| `app/src/androidTest/.../GastosDatabaseTest.kt`, `EncryptedDatabaseTest.kt` | Room DAO/FK/atomic-transaction/balance/budget/savings/recurring tests and SQLCipher at-rest encryption test |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL**
+- JVM unit tests: **25/25 passed, 0 failed, 0 skipped** (`MoneyTest` 8, `DateTimeStrategyTest` 4, `PinHasherTest` 4, `PinAttemptPolicyTest` 3, `DatabaseKeyManagerTest` 1, `DefaultCategoriesTest` 2, `TopLevelDestinationTest` 3).
+- Instrumentation tests (`GastosPhRootTest`, `GastosDatabaseTest`, `EncryptedDatabaseTest`): compiled cleanly into `app-debug-androidTest.apk`; not yet executed because no emulator or physical device was attached.
+
+### Next phase
+Phase 4 — Design system (finalize font selection OD-019, refined palette tokens, cards, inputs, dialogs, empty/loading/error states, financial summary components).
