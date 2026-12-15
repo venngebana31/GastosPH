@@ -42,7 +42,6 @@ import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosMoneyText
 import com.gastosph.app.core.designsystem.component.GastosSavingsGoalCard
 import com.gastosph.app.core.designsystem.component.GastosSectionHeader
-import com.gastosph.app.core.designsystem.component.GastosTopBar
 import com.gastosph.app.core.designsystem.component.GastosTransactionRow
 import com.gastosph.app.core.designsystem.icon.GastosIcons
 import com.gastosph.app.core.designsystem.theme.GastosTheme
@@ -137,12 +136,6 @@ fun DashboardContent(
     Scaffold(
         modifier = modifier.testTag("screen_dashboard"),
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            GastosTopBar(
-                title = "GastosPH",
-                subtitle = state.periodLabel.ifBlank { null },
-            )
-        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when {
