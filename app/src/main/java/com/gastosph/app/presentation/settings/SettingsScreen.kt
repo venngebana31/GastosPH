@@ -158,7 +158,7 @@ fun SettingsScreen(
                             GastosDivider()
 
                             Text(
-                                text = "Auto-lock: locks after 1 minute of inactivity and whenever the app moves to the background.",
+                                text = "App lock: requires your PIN or biometric on fresh app launch, or anytime you tap Lock now.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )

@@ -40,6 +40,7 @@ phase that depends on it).
 | ID-006 | App display name "GastosPH" | Owner choice 2026-12-15 |
 | ID-007 | Standard Android Keystore (`AES/GCM/NoPadding`) + `PBKDF2WithHmacSHA256` (210k iterations) instead of `security-crypto` | `androidx.security:security-crypto` is deprecated; built-in JCA/Keystore APIs on API 26+ are vetted, non-deprecated, and have zero third-party crypto dependency |
 | ID-008 | Room v1 schema exported to `app/schemas/` + `DatabaseMigrations` (no destructive fallback) | Guarantees migration testability and prevents accidental production data loss (spec §26) |
+| ID-009 | Removed 1-minute inactivity and background auto-lock (owner request 2026-12-15) | Supersedes spec FR-AUTH-004 & FR-AUTH-005 per project owner; app remains locked on cold start and whenever the user taps "Lock now" in Settings |
 
 ## Proposed (not implemented, needs approval)
 - `FLAG_SECURE` on the activity to hide financial data from screenshots and the

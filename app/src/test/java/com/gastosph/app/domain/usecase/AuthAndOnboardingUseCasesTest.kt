@@ -88,7 +88,7 @@ class AuthAndOnboardingUseCasesTest {
     fun `completeInitialSetup validates fields, hashes PIN, and unlocks session`() = runTest {
         val repo = FakeSecurityAuthRepository()
         val hasher = PinHasher()
-        val lockManager = SessionLockManager(fixedClock)
+        val lockManager = SessionLockManager()
         val setup = CompleteInitialSetupUseCase(repo, hasher, lockManager, Dispatchers.Unconfined)
 
         // Mismatched PIN rejected
@@ -112,7 +112,7 @@ class AuthAndOnboardingUseCasesTest {
         // Pre-populate fast test-iteration PBKDF2 hash
         repo.savePinHashRecord(hasher.hash("2468".toCharArray(), iterations = PinHasher.MIN_ALLOWED_ITERATIONS))
 
-        val lockManager = SessionLockManager(fixedClock)
+        val lockManager = SessionLockManager()
         val verify = VerifyPinUseCase(repo, hasher, PinAttemptPolicy(), lockManager, fixedClock, Dispatchers.Unconfined)
 
         repeat(4) { attempt ->
