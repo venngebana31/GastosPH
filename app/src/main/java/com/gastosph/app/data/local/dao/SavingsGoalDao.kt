@@ -37,6 +37,52 @@ interface SavingsGoalDao {
     @Delete
     suspend fun deleteContribution(contribution: SavingsContributionEntity)
 
+    @Query("DELETE FROM savings_contributions WHERE id = :contributionId")
+    suspend fun deleteContributionById(contributionId: Long)
+
+    @Query("SELECT COUNT(*) FROM savings_contributions WHERE goal_id = :goalId")
+    suspend fun countContributionsForGoal(goalId: Long): Int
+
+    @Query(
+        """
+        SELECT g.*,
+               COALESCE(
+                   SUM(
+                       CASE
+                           WHEN c.id IS NOT NULL AND c.currency_code = g.currency_code THEN c.amount_minor
+                           ELSE 0
+                       END
+                   ),
+                   0
+               ) AS savedAmountMinor
+        FROM savings_goals g
+        LEFT JOIN savings_contributions c ON c.goal_id = g.id
+        WHERE g.id = :goalId
+        GROUP BY g.id
+        """,
+    )
+    fun observeGoalWithTotalById(goalId: Long): Flow<SavingsGoalWithTotal?>
+
+    @Query(
+        """
+        SELECT g.*,
+               COALESCE(
+                   SUM(
+                       CASE
+                           WHEN c.id IS NOT NULL AND c.currency_code = g.currency_code THEN c.amount_minor
+                           ELSE 0
+                       END
+                   ),
+                   0
+               ) AS savedAmountMinor
+        FROM savings_goals g
+        LEFT JOIN savings_contributions c ON c.goal_id = g.id
+        WHERE g.id = :goalId
+        GROUP BY g.id
+        """,
+    )
+    suspend fun getGoalWithTotalById(goalId: Long): SavingsGoalWithTotal?
+
     /**
      * Derives each goal's saved total from its matching-currency contributions (§24.3).
      */

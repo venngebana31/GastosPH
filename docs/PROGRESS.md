@@ -12,8 +12,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 3 | Database & security foundation (money/date models, Room schema, encryption strategy) | ✅ (unit tests verified; `androidTest` DB/SQLCipher tests compiled, awaiting emulator/device run) |
 | 4 | Design system | ✅ (platform Serif/SansSerif kept swappable while OD-019 remains open; UI tests compiled, awaiting emulator/device) |
 | 5 | Core finance: wallets, categories, transactions, trash, dashboard | ✅ (38/38 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
-| 6 | Budgets & savings | ⬜ — open decisions OD-008 (budget overlap/scope/threshold), OD-009 (savings ↔ wallet) |
-| 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ⬜ |
+| 6 | Budgets & savings | ✅ (43/43 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
+| 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ⬜ — open decisions OD-012 (image retention), OD-013 (quantity precision & line rounding) |
 | 8 | Reports & recurring reminders | ⬜ |
 | 9 | Security: PIN, biometric, lock lifecycle, Keystore | ⬜ |
 | 10 | Encrypted backup & restore | ⬜ |
@@ -170,3 +170,30 @@ Phase 5 — Core finance (domain models, repositories, use cases, ViewModels, an
 
 ### Next phase
 Phase 6 — Budgets & Savings Goals (custom-period budgets, progress & remaining calculations, savings goals, and manual contribution history).
+
+---
+
+## 2026-12-15 — Phase 6 (Budgets & savings goals)
+
+### Owner decisions resolved
+- Approved recommended defaults for OD-008 (overlapping budgets allowed, optional category/wallet scope, 80% default warning threshold) and OD-009 (tracking-only savings contributions, never deducting wallet balances).
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `domain/model/BudgetAndSavingsModels.kt`, `domain/repository/BudgetAndSavingsRepositories.kt` | Pure Kotlin `Budget`, `BudgetProgress`, `SavingsGoal`, `SavingsContribution` models & repository interfaces |
+| `domain/usecase/BudgetUseCases.kt`, `SavingsGoalUseCases.kt`, `ObserveDashboardSnapshotUseCase.kt` | Independent overlapping budget evaluation, currency-safe date-bounded expense sums, tracking-only manual contributions, and Dashboard budget/savings previews (FR-DASH-005) |
+| `data/mapper/BudgetAndSavingsMappers.kt`, `data/repository/{Budget,SavingsGoal}RepositoryImpl.kt`, `RepositoryModule.kt`, `SavingsGoalDao.kt` | Entity↔domain mappers, Hilt repository bindings, and contribution count/delete DAO helpers |
+| `presentation/budgets/BudgetsViewModel.kt`, `BudgetsScreen.kt` | Budgets tab with progress cards, custom start/end date pickers, optional expense-category & wallet scopes (wallet-scoped auto-locks currency), archive/delete controls, and Savings shortcut |
+| `presentation/savings/SavingsViewModel.kt`, `SavingsScreen.kt`, `SavingsGoalDetailViewModel.kt`, `SavingsGoalDetailScreen.kt` | Savings goals list + goal detail with manual contribution bottom sheet, chronological history, and archive/delete confirmations |
+| `presentation/dashboard/*`, `presentation/navigation/{Routes,GastosNavHost}.kt` | Added Savings quick action, Dashboard budget & savings preview cards, and `SavingsRoute`/`SavingsGoalDetailRoute` |
+| `app/src/test/.../BudgetUseCasesTest.kt`, `SavingsGoalUseCasesTest.kt`, `ObserveDashboardSnapshotUseCaseTest.kt` | Unit tests for overlapping budgets, date/currency/trash filters, savings completion, and contribution currency validation |
+| `app/src/androidTest/.../BudgetsAndSavingsUiTest.kt` | Compose UI tests for Budgets and Savings screens |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **43/43 passed, 0 failed, 0 skipped**.
+- Instrumentation tests compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Next phase
+Phase 7 — Receipt Scanner (CameraX capture, bundled on-device ML Kit OCR, separate semantic parser limited strictly to the 6 approved fields, editable review UI, private app-storage image handling, and 1-to-1 atomic expense+receipt+items save).

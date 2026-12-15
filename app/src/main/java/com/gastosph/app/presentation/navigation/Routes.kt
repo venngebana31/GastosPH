@@ -35,3 +35,11 @@ data class TransactionEditorRoute(val transactionId: Long? = null)
 
 @Serializable
 data class TransactionDetailRoute(val transactionId: Long)
+
+// Phase 6 destinations (Savings Goals).
+
+@Serializable
+data object SavingsRoute
+
+@Serializable
+data class SavingsGoalDetailRoute(val goalId: Long)

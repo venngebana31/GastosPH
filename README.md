@@ -77,7 +77,8 @@ app/src/main/java/com/gastosph/app/
   presentation/
     navigation/             routes, top-level destinations, NavHost, root scaffold
     dashboard/ wallets/ categories/ transactions/ trash/   core finance MVVM screens
-    reports/ budgets/ settings/   upcoming feature tabs
+    budgets/ savings/       custom-period budgets and savings goals MVVM screens
+    reports/ settings/      upcoming feature tabs
 ```
 
 Layer rules (spec §7.3):
@@ -117,6 +118,5 @@ Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
 ---
 
 ## Development status
-See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 5 (core finance:
-wallets, categories, transactions, trash/restore, dashboard)**. Budgets and savings goals
-begin in Phase 6.
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Completed through **Phase 6 (budgets &
+savings goals)**. On-device receipt scanning begins in Phase 7.
