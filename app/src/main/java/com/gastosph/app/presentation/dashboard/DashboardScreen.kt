@@ -37,7 +37,6 @@ import com.gastosph.app.core.designsystem.component.GastosBudgetProgressCard
 import com.gastosph.app.core.designsystem.component.GastosCard
 import com.gastosph.app.core.designsystem.component.GastosDivider
 import com.gastosph.app.core.designsystem.component.GastosEmptyState
-import com.gastosph.app.core.designsystem.component.GastosFloatingActionButton
 import com.gastosph.app.core.designsystem.component.GastosHeroSummaryCard
 import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosMoneyText
@@ -145,15 +144,6 @@ fun DashboardContent(
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        floatingActionButton = {
-            if (state.activeWallets.isNotEmpty()) {
-                GastosFloatingActionButton(
-                    icon = GastosIcons.Add,
-                    contentDescription = "Add transaction",
-                    onClick = onAddTransactionClick,
-                )
-            }
-        },
     ) { innerPadding ->
         when {
             state.isLoading -> GastosLoadingState(modifier = Modifier.padding(innerPadding))
@@ -231,6 +221,17 @@ fun DashboardContent(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
+                        AssistChip(
+                            onClick = onAddTransactionClick,
+                            label = { Text("Add transaction") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.Add,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
                         AssistChip(
                             onClick = onScanReceiptClick,
                             label = { Text("Scan receipt") },
