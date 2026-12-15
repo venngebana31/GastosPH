@@ -182,5 +182,5 @@ on an emulator or physical device before distributing a signed release APK.
 - [x] In transaction tab, remove the "+" icon on the button right   
 - [x] In reports tab, remove the "Income vs Expenses" area as I don't need it, and also remove "Expenses by Category"  
 
-- [ ] In Dashboard, change the text format "Total Balance (PHP)" into "Total Balance" only
-- [ ] in Dashboard, remove the "GastosPH" and Date under it text
+- [x] In Dashboard, change the text format "Total Balance (PHP)" into "Total Balance" only
+- [x] in Dashboard, remove the "GastosPH" and Date under it text
