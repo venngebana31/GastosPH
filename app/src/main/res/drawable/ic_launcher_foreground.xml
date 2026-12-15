@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder launcher foreground: a simple ivory wallet outline. Replace with final brand icon later. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF8F4EA"
+        android:strokeWidth="4"
+        android:pathData="M34,40 L74,40 Q78,40 78,44 L78,70 Q78,74 74,74 L34,74 Q30,74 30,70 L30,44 Q30,40 34,40 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFF8F4EA"
+        android:strokeWidth="4"
+        android:pathData="M62,52 L78,52 L78,62 L62,62 Q58,62 58,57 Q58,52 62,52 Z" />
+    <path
+        android:fillColor="#FF7FA38A"
+        android:pathData="M64,57 m-2.5,0 a2.5,2.5 0,1 1,5 0 a2.5,2.5 0,1 1,-5 0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF7FA38A"
+        android:strokeWidth="4"
+        android:pathData="M36,40 L64,32 L68,40" />
+</vector>

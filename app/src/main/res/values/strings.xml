@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">GastosPH</string>
+
+    <!-- Top-level navigation -->
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_budgets">Budgets</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Placeholder state (foundation phase) -->
+    <string name="placeholder_not_implemented">This screen is part of the navigation skeleton and has not been implemented yet.</string>
+</resources>

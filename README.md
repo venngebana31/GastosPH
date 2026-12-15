@@ -1,0 +1,110 @@
+# GastosPH — Personal Expense Tracker
+
+A **fully offline, single-user, single-device** native Android app for tracking
+personal income, expenses, wallets, budgets, savings goals, recurring reminders and
+receipts. No account, no cloud, no Firebase, no sync: all data stays on the device.
+
+The authoritative requirements, architecture and database design are in
+[`Personal_Expense_Tracker_Engineering_Specification.md`](Personal_Expense_Tracker_Engineering_Specification.md).
+
+- Progress log: [`docs/PROGRESS.md`](docs/PROGRESS.md)
+- Decision register (open/resolved decisions): [`docs/DECISIONS.md`](docs/DECISIONS.md)
+
+---
+
+## Project facts
+
+| Item | Value |
+|---|---|
+| Application ID / package | `com.gastosph.app` |
+| App name | GastosPH |
+| minSdk / targetSdk / compileSdk | 26 / 36 / 37 |
+| Language | Kotlin (AGP 9 built-in Kotlin support) |
+| UI | Jetpack Compose + Material 3 |
+| Architecture | MVVM + Clean Architecture principles |
+| DI | Hilt (KSP) |
+| Navigation | Navigation Compose (type-safe routes) |
+| Build | Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`) |
+
+---
+
+## Setup (beginner friendly)
+
+### Requirements
+- **Android Studio 2026.1.3** or newer (uses its bundled JDK, "JBR").
+- Android SDK Platform **37** installed (Android Studio → *Tools → SDK Manager*).
+- An emulator (*Tools → Device Manager*) or a physical device with USB debugging on.
+
+### Open the project
+1. Android Studio → **File → Open…** → choose the `GastosPH` folder.
+2. Wait for **Gradle Sync** to finish (bottom status bar). The first sync downloads
+   dependencies and needs internet once — the *app itself* never uses the network.
+3. Select the `app` run configuration and a device, then press **Run ▶**.
+
+### Command line (PowerShell, from the project folder)
+```powershell
+# Use Android Studio's bundled JDK
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+
+.\gradlew.bat assembleDebug            # build the debug APK
+.\gradlew.bat testDebugUnitTest        # run JVM unit tests
+.\gradlew.bat assembleDebugAndroidTest # compile instrumentation/UI tests
+.\gradlew.bat connectedDebugAndroidTest # run UI tests (needs emulator/device)
+```
+The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
+---
+
+## Architecture
+
+```
+app/src/main/java/com/gastosph/app/
+  GastosPhApp.kt            @HiltAndroidApp application
+  MainActivity.kt           single activity, hosts Compose
+  core/
+    common/                 dispatcher qualifiers, shared utilities, DI modules
+    designsystem/           theme (colors, typography, shapes, spacing), icons, components
+  presentation/
+    navigation/             routes, top-level destinations, NavHost, root scaffold
+    dashboard/ transactions/ reports/ budgets/ settings/   feature screens
+  (data/ and domain/ are added from Phase 3 onward)
+```
+
+Layer rules (spec §7.3):
+- Presentation → Domain ← Data. Compose screens never touch Room DAOs.
+- Room entities are mapped to domain models; ViewModels expose immutable `StateFlow`.
+- Money is never `Float`/`Double` — integer minor units + ISO 4217 currency code.
+
+### Privacy safeguards already in place
+- `INTERNET` and `ACCESS_NETWORK_STATE` permissions are **explicitly removed** in the
+  manifest (`tools:node="remove"`), so no library can silently add network access.
+- `allowBackup="false"` plus data-extraction rules exclude all data from Android
+  Auto Backup / Google cloud backup and device-to-device transfer. Backups will be
+  manual and encrypted (Phase 10).
+
+---
+
+## Dependencies (current phase)
+Defined in `gradle/libs.versions.toml`, verified 2026-12-15:
+AGP 9.3.3, Gradle 9.5.0, Kotlin 2.4.21, KSP 2.3.15, Hilt 2.61, Compose BOM 2026.09.00,
+Navigation Compose 2.10.2, Lifecycle 2.11.1, Activity Compose 1.13.0, Core KTX 1.19.1,
+kotlinx-serialization 1.13.0, Coroutines 1.11.0. Tests: JUnit 4.13.2, MockK 1.14.13,
+Turbine 1.2.1, AndroidX Test, Compose UI Test.
+
+Room, DataStore, WorkManager, CameraX, ML Kit, Biometric, SQLCipher and charts are
+added (with fresh version checks) in the phases that need them.
+
+---
+
+## Git workflow (Hybrid, spec §16.2)
+- `main` — stable, tested releases only.
+- `develop` — active development; small fixes committed directly.
+- `feature/*` — major features, merged into `develop` via Pull Request.
+
+Commit message style: `feat:`, `fix:`, `ui:`, `db:`, `test:`, `docs:`, `build:`.
+
+---
+
+## Development status
+See [`docs/PROGRESS.md`](docs/PROGRESS.md). Currently: **Phase 1–2 (environment +
+architecture foundation)**. No financial feature is implemented yet.
