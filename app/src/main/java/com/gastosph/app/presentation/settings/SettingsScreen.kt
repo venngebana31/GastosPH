@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -29,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -48,6 +50,7 @@ import com.gastosph.app.core.money.CurrencyCode
 import com.gastosph.app.core.money.Money
 import com.gastosph.app.core.money.MoneyFormatter
 import com.gastosph.app.core.security.BiometricAvailability
+import com.gastosph.app.core.update.AppUpdateState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,6 +60,7 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val spacing = GastosTheme.spacing
 
@@ -272,6 +276,122 @@ fun SettingsScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                        }
+                    }
+                }
+            }
+
+            // App updates via GitHub Releases (owner decision ID-010)
+            item(key = "updates_section") {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                    GastosSectionHeader(title = "App updates (GitHub)")
+                    GastosCard {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            ProfileRow(
+                                label = "Installed version",
+                                value = "v${state.currentVersionName}",
+                            )
+                            ProfileRow(
+                                label = "GitHub repository",
+                                value = state.githubRepoDisplay,
+                            )
+                            Text(
+                                text = "Read-only check against GitHub Releases. Financial data never leaves your device.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+
+                            when (val update = state.updateState) {
+                                AppUpdateState.Idle -> {
+                                    GastosSecondaryButton(
+                                        text = "Check for updates",
+                                        onClick = viewModel::checkForAppUpdates,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                AppUpdateState.Checking -> {
+                                    GastosSecondaryButton(
+                                        text = "Checking GitHub...",
+                                        onClick = {},
+                                        enabled = false,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                is AppUpdateState.UpToDate -> {
+                                    Text(
+                                        text = "You're up to date (v${update.currentVersion}).",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = GastosTheme.colors.income,
+                                    )
+                                    GastosSecondaryButton(
+                                        text = "Check again",
+                                        onClick = viewModel::checkForAppUpdates,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                is AppUpdateState.UpdateAvailable -> {
+                                    Text(
+                                        text = "New version available: v${update.update.versionName}",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    if (update.update.releaseNotes.isNotBlank()) {
+                                        Text(
+                                            text = update.update.releaseNotes,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    GastosPrimaryButton(
+                                        text = "Download & update to v${update.update.versionName}",
+                                        onClick = viewModel::downloadAppUpdate,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                is AppUpdateState.Downloading -> {
+                                    val pct = (update.progressFraction * 100f).toInt().coerceIn(0, 100)
+                                    Text(
+                                        text = "Downloading v${update.update.versionName} ($pct%)...",
+                                        style = MaterialTheme.typography.bodySmall,
+                                    )
+                                    LinearProgressIndicator(
+                                        progress = { update.progressFraction.coerceIn(0f, 1f) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                is AppUpdateState.ReadyToInstall -> {
+                                    Text(
+                                        text = "v${update.update.versionName} downloaded and verified.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = GastosTheme.colors.income,
+                                    )
+                                    GastosPrimaryButton(
+                                        text = "Install update",
+                                        onClick = { viewModel.installDownloadedApk(context, update.apkFile) },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                                is AppUpdateState.Error -> {
+                                    Text(
+                                        text = update.message,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                    )
+                                    if (update.update != null) {
+                                        GastosPrimaryButton(
+                                            text = "Retry download",
+                                            onClick = viewModel::downloadAppUpdate,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    } else {
+                                        GastosSecondaryButton(
+                                            text = "Check again",
+                                            onClick = viewModel::checkForAppUpdates,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 }

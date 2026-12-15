@@ -32,7 +32,7 @@ phase that depends on it).
 
 | ID | Decision | Rationale |
 |---|---|---|
-| ID-001 | Manifest removes `INTERNET` / `ACCESS_NETWORK_STATE` permissions | Enforces offline-only scope (NFR-SEC-006/007) even if a library declares them |
+| ID-001 | Manifest initially removed `INTERNET` / `ACCESS_NETWORK_STATE`; later scoped by ID-010 | Superseded for `INTERNET` by owner-approved GitHub Releases self-updater (ID-010); financial data remains 100% offline |
 | ID-002 | `allowBackup=false` + exclude-all data extraction rules | Android Auto Backup would upload data to Google cloud, violating "no cloud" |
 | ID-003 | Dynamic color disabled; light theme only | Keep approved forest-green / ivory brand; dark theme not specified |
 | ID-004 | Custom outline icons instead of `material-icons-extended` | Avoid very large dependency; restrained outline style |
@@ -41,6 +41,7 @@ phase that depends on it).
 | ID-007 | Standard Android Keystore (`AES/GCM/NoPadding`) + `PBKDF2WithHmacSHA256` (210k iterations) instead of `security-crypto` | `androidx.security:security-crypto` is deprecated; built-in JCA/Keystore APIs on API 26+ are vetted, non-deprecated, and have zero third-party crypto dependency |
 | ID-008 | Room v1 schema exported to `app/schemas/` + `DatabaseMigrations` (no destructive fallback) | Guarantees migration testability and prevents accidental production data loss (spec §26) |
 | ID-009 | Removed 1-minute inactivity and background auto-lock (owner request 2026-12-15) | Supersedes spec FR-AUTH-004 & FR-AUTH-005 per project owner; app remains locked on cold start and whenever the user taps "Lock now" in Settings |
+| ID-010 | Scoped GitHub Releases self-updater (`INTERNET` + `REQUEST_INSTALL_PACKAGES` + `FileProvider`) (owner request 2026-12-15) | Read-only HTTPS check against `https://api.github.com/repos/venngebana31/GastosPH/releases/latest` + SHA-256-verified APK download & install; all financial data, Room/SQLCipher DB, OCR, and backups remain 100% offline and local-only |
 
 ## Proposed (not implemented, needs approval)
 - `FLAG_SECURE` on the activity to hide financial data from screenshots and the

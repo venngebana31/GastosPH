@@ -3,16 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        Offline-only application (NFR-SEC-006, NFR-SEC-007).
-        Explicitly strip any INTERNET / network-state permission that a library
-        might merge in. Remove these lines only after an approved scope change.
+        Scoped network permissions (owner decision ID-010):
+        INTERNET and REQUEST_INSTALL_PACKAGES are used strictly for read-only
+        GitHub Releases update checks and downloading/installing signed APK updates.
+        All financial data, Room/SQLCipher database, OCR, and backups remain 100%
+        offline and local-only (never uploaded or synced).
     -->
-    <uses-permission
-        android:name="android.permission.INTERNET"
-        tools:node="remove" />
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE"
-        tools:node="remove" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!--
         Camera permission is requested at runtime only when the user opens the
@@ -53,6 +51,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Scoped FileProvider strictly limited to cacheDir/updates/ for verified APK updates. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updatefileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_file_paths" />
+        </provider>
 
         <!-- Disable default WorkManager initializer so GastosPhApp supplies HiltWorkerFactory. -->
         <provider

@@ -1,8 +1,11 @@
 package com.gastosph.app.presentation.dashboard
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.gastosph.app.core.money.CurrencyCode
+import com.gastosph.app.core.update.AppUpdateManager
+import com.gastosph.app.core.update.AppUpdateState
 import com.gastosph.app.domain.model.BudgetProgress
 import com.gastosph.app.domain.model.DashboardCurrencySummary
 import com.gastosph.app.domain.model.SavingsGoal
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import java.io.File
 import javax.inject.Inject
 
 data class DashboardUiState(
@@ -27,6 +31,7 @@ data class DashboardUiState(
     val activeBudgetProgresses: List<BudgetProgress> = emptyList(),
     val activeSavingsGoals: List<SavingsGoal> = emptyList(),
     val trashedCount: Int = 0,
+    val updateState: AppUpdateState = AppUpdateState.Idle,
 ) {
     val activeSummary: DashboardCurrencySummary?
         get() = currencySummaries.firstOrNull { it.currency == selectedCurrency }
@@ -36,14 +41,20 @@ data class DashboardUiState(
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     observeDashboardSnapshot: ObserveDashboardSnapshotUseCase,
+    private val appUpdateManager: AppUpdateManager,
 ) : ViewModel() {
 
     private val selectedCurrencyFlow = MutableStateFlow<CurrencyCode?>(null)
 
+    init {
+        appUpdateManager.checkForUpdatesOnLaunch()
+    }
+
     val uiState: StateFlow<DashboardUiState> = combine(
         observeDashboardSnapshot(),
         selectedCurrencyFlow,
-    ) { snapshot, chosenCurrency ->
+        appUpdateManager.state,
+    ) { snapshot, chosenCurrency, updateState ->
         val effectiveCurrency = chosenCurrency
             ?.takeIf { code -> snapshot.currencySummaries.any { it.currency == code } }
             ?: snapshot.currencySummaries.firstOrNull()?.currency
@@ -58,6 +69,7 @@ class DashboardViewModel @Inject constructor(
             activeBudgetProgresses = snapshot.activeBudgetProgresses,
             activeSavingsGoals = snapshot.activeSavingsGoals,
             trashedCount = snapshot.trashedCount,
+            updateState = updateState,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -68,4 +80,15 @@ class DashboardViewModel @Inject constructor(
     fun selectCurrency(currency: CurrencyCode) {
         selectedCurrencyFlow.value = currency
     }
+
+    fun downloadUpdate() {
+        appUpdateManager.downloadUpdate()
+    }
+
+    fun dismissUpdateBanner() {
+        appUpdateManager.dismissBanner()
+    }
+
+    fun installDownloadedApk(context: Context, apkFile: File): Boolean =
+        appUpdateManager.launchInstallerOrPermissionSettings(context, apkFile)
 }

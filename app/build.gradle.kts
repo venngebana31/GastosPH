@@ -18,28 +18,44 @@ android {
         applicationId = "com.gastosph.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = (project.findProperty("gastosVersionCode") as? String)?.toIntOrNull() ?: 1
+        versionName = (project.findProperty("gastosVersionName") as? String)?.takeIf { it.isNotBlank() } ?: "1.0.0"
+
+        // Public GitHub repository for read-only release update checks (owner decision ID-010).
+        buildConfigField("String", "GITHUB_OWNER", "\"venngebana31\"")
+        buildConfigField("String", "GITHUB_REPO", "\"GastosPH\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Optional local release signing from gitignored keystore.properties (spec §16.1).
-    // Never commit signing credentials or keystore files to Git.
+    // Optional release signing from gitignored keystore.properties OR CI environment variables.
+    // Never commit signing credentials or keystore files to Git (spec §16.1).
     val keystorePropertiesFile = rootProject.file("keystore.properties")
     val keystoreProperties = Properties().apply {
         if (keystorePropertiesFile.exists()) {
             keystorePropertiesFile.inputStream().use(::load)
         }
     }
+    val signingStoreFilePath = keystoreProperties.getProperty("storeFile")
+        ?: System.getenv("GASTOSPH_KEYSTORE_PATH")
+    val signingStorePassword = keystoreProperties.getProperty("storePassword")
+        ?: System.getenv("GASTOSPH_KEYSTORE_PASSWORD")
+    val signingKeyAlias = keystoreProperties.getProperty("keyAlias")
+        ?: System.getenv("GASTOSPH_KEY_ALIAS")
+    val signingKeyPassword = keystoreProperties.getProperty("keyPassword")
+        ?: System.getenv("GASTOSPH_KEY_PASSWORD")
+    val hasReleaseSigning = !signingStoreFilePath.isNullOrBlank() &&
+        !signingStorePassword.isNullOrBlank() &&
+        !signingKeyAlias.isNullOrBlank() &&
+        !signingKeyPassword.isNullOrBlank()
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (hasReleaseSigning) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = rootProject.file(signingStoreFilePath!!)
+                storePassword = signingStorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
             }
         }
     }
@@ -48,7 +64,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            if (keystorePropertiesFile.exists()) {
+            if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
             proguardFiles(
@@ -65,6 +81,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     testOptions {

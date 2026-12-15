@@ -26,6 +26,12 @@
 -keepclasseswithmembers class com.gastosph.app.presentation.navigation.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
+-keepclassmembers class com.gastosph.app.core.update.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.gastosph.app.core.update.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 
 # SQLCipher native bridge safeguards.
 -keep class net.zetetic.** { *; }

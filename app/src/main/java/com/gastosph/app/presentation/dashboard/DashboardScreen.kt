@@ -19,11 +19,16 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -46,6 +51,9 @@ import com.gastosph.app.core.money.CurrencyCode
 import com.gastosph.app.core.time.DateTimeStrategy
 import com.gastosph.app.domain.model.TransactionKind
 import com.gastosph.app.domain.model.Wallet
+import com.gastosph.app.presentation.common.AppUpdateBanner
+import kotlinx.coroutines.launch
+import java.io.File
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -69,6 +77,9 @@ fun DashboardScreen(
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    val coroutineScope = rememberCoroutineScope()
 
     DashboardContent(
         state = state,
@@ -84,6 +95,19 @@ fun DashboardScreen(
         onSeeAllTransactionsClick = onSeeAllTransactionsClick,
         onTransactionClick = onTransactionClick,
         onSavingsGoalClick = onSavingsGoalClick,
+        onDownloadUpdateClick = viewModel::downloadUpdate,
+        onInstallUpdateClick = { apkFile ->
+            val launched = viewModel.installDownloadedApk(context, apkFile)
+            if (!launched) {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar(
+                        "Enable 'Allow from this source' for GastosPH, then tap Install update.",
+                    )
+                }
+            }
+        },
+        onDismissUpdateBanner = viewModel::dismissUpdateBanner,
+        snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
 }
@@ -103,6 +127,10 @@ fun DashboardContent(
     onSeeAllTransactionsClick: () -> Unit,
     onTransactionClick: (Long) -> Unit,
     onSavingsGoalClick: (Long) -> Unit = {},
+    onDownloadUpdateClick: () -> Unit = {},
+    onInstallUpdateClick: (File) -> Unit = {},
+    onDismissUpdateBanner: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     modifier: Modifier = Modifier,
 ) {
     val spacing = GastosTheme.spacing
@@ -116,6 +144,7 @@ fun DashboardContent(
                 subtitle = state.periodLabel.ifBlank { null },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.activeWallets.isNotEmpty()) {
                 GastosFloatingActionButton(
@@ -128,14 +157,26 @@ fun DashboardContent(
     ) { innerPadding ->
         when {
             state.isLoading -> GastosLoadingState(modifier = Modifier.padding(innerPadding))
-            state.activeWallets.isEmpty() -> GastosEmptyState(
-                title = "Welcome to GastosPH",
-                description = "All records stay offline on your device. Create your first wallet to start tracking income and expenses.",
-                icon = GastosIcons.Wallet,
-                actionLabel = "Create first wallet",
-                onActionClick = onOpenWalletsClick,
-                modifier = Modifier.padding(innerPadding),
-            )
+            state.activeWallets.isEmpty() -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                AppUpdateBanner(
+                    updateState = state.updateState,
+                    onDownloadClick = onDownloadUpdateClick,
+                    onInstallClick = onInstallUpdateClick,
+                    onDismissClick = onDismissUpdateBanner,
+                    modifier = Modifier.padding(horizontal = spacing.md, vertical = spacing.sm),
+                )
+                GastosEmptyState(
+                    title = "Welcome to GastosPH",
+                    description = "All records stay offline on your device. Create your first wallet to start tracking income and expenses.",
+                    icon = GastosIcons.Wallet,
+                    actionLabel = "Create first wallet",
+                    onActionClick = onOpenWalletsClick,
+                )
+            }
             else -> LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -143,6 +184,14 @@ fun DashboardContent(
                 contentPadding = PaddingValues(spacing.md),
                 verticalArrangement = Arrangement.spacedBy(spacing.md),
             ) {
+                item(key = "app_update_banner") {
+                    AppUpdateBanner(
+                        updateState = state.updateState,
+                        onDownloadClick = onDownloadUpdateClick,
+                        onInstallClick = onInstallUpdateClick,
+                        onDismissClick = onDismissUpdateBanner,
+                    )
+                }
                 // Currency selector when user holds multiple currencies (FR-DASH-007)
                 if (state.currencySummaries.size > 1) {
                     item(key = "currency_switcher") {
