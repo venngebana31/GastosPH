@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background and launcher icon colors (Compose theme tokens live in Color.kt). -->
+    <color name="warm_ivory">#FFF8F4EA</color>
+    <color name="ic_launcher_background">#FF1F3D2B</color>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window theme only; all in-app styling is done by the Compose design system. -->
+    <style name="Theme.GastosPH" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/warm_ivory</item>
+    </style>
+</resources>
