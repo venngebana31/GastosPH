@@ -1,0 +1,30 @@
+package com.gastosph.app.data.repository.di
+
+import com.gastosph.app.data.repository.CategoryRepositoryImpl
+import com.gastosph.app.data.repository.TransactionRepositoryImpl
+import com.gastosph.app.data.repository.WalletRepositoryImpl
+import com.gastosph.app.domain.repository.CategoryRepository
+import com.gastosph.app.domain.repository.TransactionRepository
+import com.gastosph.app.domain.repository.WalletRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+
+    @Binds
+    @Singleton
+    abstract fun bindWalletRepository(impl: WalletRepositoryImpl): WalletRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindCategoryRepository(impl: CategoryRepositoryImpl): CategoryRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindTransactionRepository(impl: TransactionRepositoryImpl): TransactionRepository
+}

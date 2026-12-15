@@ -62,6 +62,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE is_trashed = 1 ORDER BY trashed_at DESC, id DESC")
     fun observeTrashedTransactions(): Flow<List<TransactionEntity>>
 
+    @Query("SELECT transaction_id FROM receipts")
+    fun observeReceiptTransactionIds(): Flow<List<Long>>
+
     /** Soft-delete: keeps transaction, receipt, and receipt items intact (FR-TRASH-001, FR-TRASH-004). */
     @Query(
         """
