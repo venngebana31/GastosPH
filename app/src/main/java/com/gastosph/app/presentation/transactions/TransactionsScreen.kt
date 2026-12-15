@@ -52,6 +52,7 @@ private val RowDateFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale
 @Composable
 fun TransactionsScreen(
     onAddTransactionClick: () -> Unit = {},
+    onScanReceiptClick: () -> Unit = {},
     onTransactionClick: (Long) -> Unit = {},
     onOpenTrashClick: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -68,6 +69,7 @@ fun TransactionsScreen(
         onSelectSortOrder = viewModel::selectSortOrder,
         onClearFilters = viewModel::clearFilters,
         onAddTransactionClick = onAddTransactionClick,
+        onScanReceiptClick = onScanReceiptClick,
         onTransactionClick = onTransactionClick,
         onOpenTrashClick = onOpenTrashClick,
         modifier = modifier,
@@ -85,6 +87,7 @@ fun TransactionsContent(
     onSelectSortOrder: (TransactionSortOrder) -> Unit,
     onClearFilters: () -> Unit,
     onAddTransactionClick: () -> Unit,
+    onScanReceiptClick: () -> Unit = {},
     onTransactionClick: (Long) -> Unit,
     onOpenTrashClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -99,6 +102,12 @@ fun TransactionsContent(
             GastosTopBar(
                 title = "Transactions",
                 actions = {
+                    IconButton(onClick = onScanReceiptClick) {
+                        Icon(
+                            imageVector = GastosIcons.Camera,
+                            contentDescription = "Scan receipt",
+                        )
+                    }
                     IconButton(onClick = { showFilterSheet = true }) {
                         Icon(
                             imageVector = GastosIcons.Filter,

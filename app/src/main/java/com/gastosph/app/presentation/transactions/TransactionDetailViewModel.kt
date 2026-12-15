@@ -4,9 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.gastosph.app.core.files.ReceiptImageStorage
+import com.gastosph.app.domain.model.Receipt
 import com.gastosph.app.domain.model.Transaction
 import com.gastosph.app.domain.repository.TransactionRepository
 import com.gastosph.app.domain.usecase.MoveTransactionToTrashUseCase
+import com.gastosph.app.domain.usecase.ObserveReceiptForTransactionUseCase
 import com.gastosph.app.presentation.navigation.TransactionDetailRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,6 +24,8 @@ import javax.inject.Inject
 data class TransactionDetailUiState(
     val isLoading: Boolean = true,
     val transaction: Transaction? = null,
+    val receipt: Receipt? = null,
+    val receiptImageAbsolutePath: String? = null,
     val showTrashConfirm: Boolean = false,
     val movedToTrash: Boolean = false,
 )
@@ -29,6 +34,8 @@ data class TransactionDetailUiState(
 class TransactionDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     transactionRepository: TransactionRepository,
+    observeReceiptForTransaction: ObserveReceiptForTransactionUseCase,
+    private val receiptImageStorage: ReceiptImageStorage,
     private val moveTransactionToTrash: MoveTransactionToTrashUseCase,
 ) : ViewModel() {
 
@@ -37,11 +44,17 @@ class TransactionDetailViewModel @Inject constructor(
 
     val uiState: StateFlow<TransactionDetailUiState> = combine(
         transactionRepository.observeTransactionById(transactionId),
+        observeReceiptForTransaction(transactionId),
         localState,
-    ) { transaction, local ->
+    ) { transaction, receipt, local ->
+        val resolvedPath = receipt?.imageRelativePath?.let { rel ->
+            receiptImageStorage.resolvePermanentFile(rel)?.takeIf { it.exists() }?.absolutePath
+        }
         TransactionDetailUiState(
             isLoading = false,
             transaction = transaction,
+            receipt = receipt,
+            receiptImageAbsolutePath = resolvedPath,
             showTrashConfirm = local.showTrashConfirm,
             movedToTrash = local.movedToTrash,
         )

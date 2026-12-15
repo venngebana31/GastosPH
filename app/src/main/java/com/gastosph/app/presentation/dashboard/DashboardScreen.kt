@@ -55,6 +55,7 @@ private val DashboardDateFormatter = DateTimeFormatter.ofPattern("MMM d", Locale
 @Composable
 fun DashboardScreen(
     onAddTransactionClick: () -> Unit = {},
+    onScanReceiptClick: () -> Unit = {},
     onOpenWalletsClick: () -> Unit = {},
     onOpenCategoriesClick: () -> Unit = {},
     onOpenSavingsClick: () -> Unit = {},
@@ -72,6 +73,7 @@ fun DashboardScreen(
         state = state,
         onSelectCurrency = viewModel::selectCurrency,
         onAddTransactionClick = onAddTransactionClick,
+        onScanReceiptClick = onScanReceiptClick,
         onOpenWalletsClick = onOpenWalletsClick,
         onOpenCategoriesClick = onOpenCategoriesClick,
         onOpenSavingsClick = onOpenSavingsClick,
@@ -89,6 +91,7 @@ fun DashboardContent(
     state: DashboardUiState,
     onSelectCurrency: (CurrencyCode) -> Unit,
     onAddTransactionClick: () -> Unit,
+    onScanReceiptClick: () -> Unit = {},
     onOpenWalletsClick: () -> Unit,
     onOpenCategoriesClick: () -> Unit,
     onOpenSavingsClick: () -> Unit = {},
@@ -176,6 +179,17 @@ fun DashboardContent(
                             .horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                     ) {
+                        AssistChip(
+                            onClick = onScanReceiptClick,
+                            label = { Text("Scan receipt") },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = GastosIcons.Camera,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
+                                )
+                            },
+                        )
                         AssistChip(
                             onClick = onOpenWalletsClick,
                             label = { Text("Wallets") },

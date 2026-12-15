@@ -13,8 +13,8 @@ A feature is only marked ✅ when its implementation and tests have been verifie
 | 4 | Design system | ✅ (platform Serif/SansSerif kept swappable while OD-019 remains open; UI tests compiled, awaiting emulator/device) |
 | 5 | Core finance: wallets, categories, transactions, trash, dashboard | ✅ (38/38 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
 | 6 | Budgets & savings | ✅ (43/43 JVM unit tests verified; UI/DB instrumentation tests compiled, awaiting emulator/device) |
-| 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ⬜ — open decisions OD-012 (image retention), OD-013 (quantity precision & line rounding) |
-| 8 | Reports & recurring reminders | ⬜ |
+| 7 | Receipt scanner (CameraX + bundled ML Kit OCR) | ✅ (48/48 JVM unit tests verified; merged manifest verified offline with zero INTERNET permission; UI/DB tests compiled) |
+| 8 | Reports & recurring reminders | ⬜ — open decisions OD-010 (recurrence rule format & month-end), OD-020 (PDF/CSV export scope) |
 | 9 | Security: PIN, biometric, lock lifecycle, Keystore | ⬜ |
 | 10 | Encrypted backup & restore | ⬜ |
 | 11 | QA & release | ⬜ |
@@ -197,3 +197,36 @@ Phase 6 — Budgets & Savings Goals (custom-period budgets, progress & remaining
 
 ### Next phase
 Phase 7 — Receipt Scanner (CameraX capture, bundled on-device ML Kit OCR, separate semantic parser limited strictly to the 6 approved fields, editable review UI, private app-storage image handling, and 1-to-1 atomic expense+receipt+items save).
+
+---
+
+## 2026-12-15 — Phase 7 (Receipt scanner)
+
+### Owner decisions resolved
+- Approved recommended defaults for OD-012 (receipt image deleted only on permanent transaction deletion) and OD-013 (exact `BigDecimal` quantity up to 3 decimals, `HALF_EVEN` rounding for descriptive line totals).
+
+### Dependencies added (`gradle/libs.versions.toml`)
+- CameraX `1.6.2` (`camera-core`, `camera-camera2`, `camera-lifecycle`, `camera-view`)
+- Bundled ML Kit Text Recognition `16.0.1` (`com.google.mlkit:text-recognition`, bundling `text-recognition-bundled-common:17.0.0`)
+
+### Files created / updated
+| File | Responsibility |
+|---|---|
+| `AndroidManifest.xml` | Added optional camera feature + `CAMERA` permission; verified merged manifest still strips `INTERNET` & `ACCESS_NETWORK_STATE` |
+| `core/files/ReceiptImageStorage.kt` | Private staging (`cacheDir/receipt_staging/`) & permanent (`filesDir/receipts/`) image management with path-traversal guard and permanent-delete cleanup |
+| `core/ocr/ReceiptTextRecognizer.kt`, `di/ReceiptInfraModule.kt` | Bundled offline ML Kit OCR wrapper separated from semantic parsing (FR-RCP-004), off main thread |
+| `domain/model/ReceiptModels.kt`, `domain/repository/ReceiptRepository.kt` | `Receipt`, `ReceiptItem`, exact `ReceiptQuantity` (`HALF_EVEN`), `ReceiptField` (strictly 6 approved fields), `ParsedReceiptDraft` |
+| `domain/usecase/ReceiptSemanticParser.kt`, `ReceiptUseCases.kt` | Pure-Kotlin parser extracting ONLY store name, purchase date, item name, quantity, unit price, and total amount with explicit uncertainty warnings (FR-RCP-014), plus `SaveReviewedReceiptUseCase` |
+| `data/mapper/ReceiptMappers.kt`, `data/repository/ReceiptRepositoryImpl.kt`, `TransactionRepositoryImpl.kt`, `RepositoryModule.kt` | Atomic 1-to-1 expense+receipt+items save with file rollback on DB error; permanent transaction delete removes private receipt image (OD-012) |
+| `presentation/receipts/ReceiptScannerViewModel.kt`, `CameraXReceiptCapture.kt`, `ReceiptScannerScreen.kt` | CameraX capture + offline Photo Picker fallback, OCR loading state, editable review UI (add/edit/remove items, uncertainty banners, private thumbnail preview) |
+| `presentation/transactions/TransactionDetailViewModel.kt`, `TransactionDetailScreen.kt`, `DashboardScreen.kt`, `TransactionsScreen.kt`, `navigation/*` | Displays attached receipt & descriptive items in Transaction Detail; added Scan Receipt entry points and `ReceiptScannerRoute` |
+| `app/src/test/.../ReceiptSemanticParserTest.kt`, `SaveReviewedReceiptUseCaseTest.kt`, `app/src/androidTest/.../ReceiptReviewUiTest.kt` | Unit tests for semantic parser, `HALF_EVEN` quantity math, and atomic save validation; Compose UI test for receipt review |
+
+### Build / test results
+- `.\gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest` — **BUILD SUCCESSFUL** (zero Kotlin/Gradle warnings).
+- JVM unit tests: **48/48 passed, 0 failed, 0 skipped**.
+- Merged debug manifest verified: only `CAMERA` + internal receiver permission present — **zero `INTERNET` or `ACCESS_NETWORK_STATE` permissions**.
+- Instrumentation tests compiled cleanly into `app-debug-androidTest.apk`; awaiting emulator/device execution.
+
+### Next phase
+Phase 8 — Reports & Recurring Reminders (daily/weekly/monthly/yearly/custom-period offline reports with charts, plus recurring income/expense schedules, local WorkManager reminders, and confirmation-required occurrence workflow).

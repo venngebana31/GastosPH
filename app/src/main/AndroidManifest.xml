@@ -15,6 +15,16 @@
         tools:node="remove" />
 
     <!--
+        Camera permission is requested at runtime only when the user opens the
+        receipt scanner (FR-RCP-001, NFR-SEC-006). Camera hardware is optional so
+        tablets/devices without a camera can still install and use the app.
+    -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!--
         allowBackup=false and the data extraction rules disable Android
         Auto Backup / device-to-device transfer so financial data is never
         uploaded to a cloud backup service. Backups are manual and encrypted

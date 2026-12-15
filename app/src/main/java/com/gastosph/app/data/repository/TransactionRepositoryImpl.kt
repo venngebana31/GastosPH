@@ -1,8 +1,10 @@
 package com.gastosph.app.data.repository
 
 import com.gastosph.app.core.common.IoDispatcher
+import com.gastosph.app.core.files.ReceiptImageStorage
 import com.gastosph.app.core.money.CurrencyCode
 import com.gastosph.app.data.local.dao.CategoryDao
+import com.gastosph.app.data.local.dao.ReceiptDao
 import com.gastosph.app.data.local.dao.TransactionDao
 import com.gastosph.app.data.local.dao.WalletDao
 import com.gastosph.app.data.local.entity.TransactionEntity
@@ -22,8 +24,10 @@ import javax.inject.Singleton
 @Singleton
 class TransactionRepositoryImpl @Inject constructor(
     private val transactionDao: TransactionDao,
+    private val receiptDao: ReceiptDao,
     private val walletDao: WalletDao,
     private val categoryDao: CategoryDao,
+    private val receiptImageStorage: ReceiptImageStorage,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : TransactionRepository {
 
@@ -134,7 +138,15 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun deletePermanently(transactionId: Long): Boolean =
         withContext(ioDispatcher) {
-            transactionDao.deletePermanently(transactionId) > 0
+            // OD-012: Delete associated private receipt image ONLY on permanent deletion.
+            val imagePath = receiptDao.getReceiptWithItemsByTransactionId(transactionId)
+                ?.receipt
+                ?.imageRelativePath
+            val deleted = transactionDao.deletePermanently(transactionId) > 0
+            if (deleted) {
+                receiptImageStorage.deletePermanentImage(imagePath)
+            }
+            deleted
         }
 
     private fun combineTransactions(
