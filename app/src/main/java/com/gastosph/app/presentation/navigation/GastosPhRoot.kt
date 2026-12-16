@@ -48,7 +48,7 @@ fun GastosPhRoot(
 
     val selectTab: (TopLevelDestination) -> Unit = { destination ->
         coroutineScope.launch {
-            pagerState.animateScrollToPage(destination.ordinal)
+            pagerState.scrollToPage(destination.ordinal)
         }
     }
 
