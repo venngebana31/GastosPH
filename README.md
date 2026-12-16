@@ -177,10 +177,12 @@ on an emulator or physical device before distributing a signed release APK.
 
 
 -----CHANGE LOGS------
--remove the autologout when not in use 
+- [x] remove the autologout when not in use 
 
 - [x] In transaction tab, remove the "+" icon on the button right   
 - [x] In reports tab, remove the "Income vs Expenses" area as I don't need it, and also remove "Expenses by Category"  
 
 - [x] In Dashboard, change the text format "Total Balance (PHP)" into "Total Balance" only
 - [x] in Dashboard, remove the "GastosPH" and Date under it text
+- [x] In Dashboard, remove the Add Transaction, Scan Receipt, Wallets, Categories, Savings, Recurring and Trash selection buttons
+- [x] In Dashboard, add a button for "Add Transaction" and "Add Receipt" under the display Dashboard
