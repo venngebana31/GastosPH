@@ -68,6 +68,8 @@ class CoreFinanceUiTest {
         }
 
         composeRule.onNodeWithText("Total Balance").assertIsDisplayed()
+        composeRule.onNodeWithText("Add Transaction").assertIsDisplayed()
+        composeRule.onNodeWithText("Add Receipt").assertIsDisplayed()
         composeRule.onNodeWithText("Cash Wallet").assertIsDisplayed()
         composeRule.onNodeWithText("USD (1)").performClick()
         assertEquals(usd, selectedCurrency)

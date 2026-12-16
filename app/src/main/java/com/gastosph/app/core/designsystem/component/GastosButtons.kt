@@ -19,11 +19,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.gastosph.app.core.designsystem.theme.GastosTheme
 
 private val ButtonMinHeight = 48.dp
-private val ButtonContentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
+private val ButtonContentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
 
 /** Primary deep forest-green action button with accessible touch target and optional loading state. */
 @Composable
@@ -61,7 +62,12 @@ fun GastosPrimaryButton(
             )
             Spacer(modifier = Modifier.width(GastosTheme.spacing.sm))
         }
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -93,7 +99,12 @@ fun GastosSecondaryButton(
             )
             Spacer(modifier = Modifier.width(GastosTheme.spacing.sm))
         }
-        Text(text = text, style = MaterialTheme.typography.labelLarge)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

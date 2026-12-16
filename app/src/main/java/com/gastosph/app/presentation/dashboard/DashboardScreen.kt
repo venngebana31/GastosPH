@@ -37,7 +37,9 @@ import com.gastosph.app.core.designsystem.component.GastosEmptyState
 import com.gastosph.app.core.designsystem.component.GastosHeroSummaryCard
 import com.gastosph.app.core.designsystem.component.GastosLoadingState
 import com.gastosph.app.core.designsystem.component.GastosMoneyText
+import com.gastosph.app.core.designsystem.component.GastosPrimaryButton
 import com.gastosph.app.core.designsystem.component.GastosSavingsGoalCard
+import com.gastosph.app.core.designsystem.component.GastosSecondaryButton
 import com.gastosph.app.core.designsystem.component.GastosSectionHeader
 import com.gastosph.app.core.designsystem.component.GastosTransactionRow
 import com.gastosph.app.core.designsystem.icon.GastosIcons
@@ -203,6 +205,27 @@ fun DashboardContent(
                     }
                 }
 
+                // Primary action buttons under the Dashboard balance display
+                item(key = "dashboard_primary_actions") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        GastosPrimaryButton(
+                            text = "Add Transaction",
+                            leadingIcon = GastosIcons.Add,
+                            onClick = onAddTransactionClick,
+                            modifier = Modifier.weight(1f),
+                        )
+                        GastosSecondaryButton(
+                            text = "Add Receipt",
+                            leadingIcon = GastosIcons.Camera,
+                            onClick = onScanReceiptClick,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+
                 // Wallets overview with per-wallet currency context (FR-DASH-003)
                 item(key = "wallets_section") {
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
@@ -283,7 +306,7 @@ fun DashboardContent(
                         if (state.recentTransactions.isEmpty()) {
                             GastosCard {
                                 Text(
-                                    text = "No transactions recorded yet. Tap + to add your first income or expense.",
+                                    text = "No transactions recorded yet. Tap Add Transaction above to record your first income or expense.",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
