@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.AssistChip
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -202,98 +199,6 @@ fun DashboardContent(
                             primaryAmount = summary.totalBalance,
                             incomeTotal = summary.periodIncome,
                             expenseTotal = summary.periodExpense,
-                        )
-                    }
-                }
-
-                // Quick navigation chips (FR-DASH-006)
-                item(key = "quick_actions") {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    ) {
-                        AssistChip(
-                            onClick = onAddTransactionClick,
-                            label = { Text("Add transaction") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
-                        )
-                        AssistChip(
-                            onClick = onScanReceiptClick,
-                            label = { Text("Scan receipt") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.Camera,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
-                        )
-                        AssistChip(
-                            onClick = onOpenWalletsClick,
-                            label = { Text("Wallets") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.Wallet,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
-                        )
-                        AssistChip(
-                            onClick = onOpenCategoriesClick,
-                            label = { Text("Categories") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.CategoryTag,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
-                        )
-                        AssistChip(
-                            onClick = onOpenSavingsClick,
-                            label = { Text("Savings") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.Savings,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
-                        )
-                        AssistChip(
-                            onClick = onOpenRecurringClick,
-                            label = { Text("Recurring") },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.Recurring,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
-                        )
-                        AssistChip(
-                            onClick = onOpenTrashClick,
-                            label = {
-                                Text(
-                                    if (state.trashedCount > 0) "Trash (${state.trashedCount})" else "Trash",
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = GastosIcons.Delete,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(GastosTheme.iconSize.xs),
-                                )
-                            },
                         )
                     }
                 }
