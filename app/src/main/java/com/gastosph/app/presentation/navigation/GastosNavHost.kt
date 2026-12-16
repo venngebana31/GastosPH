@@ -1,5 +1,8 @@
 package com.gastosph.app.presentation.navigation
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -25,46 +28,54 @@ import com.gastosph.app.presentation.wallets.WalletsScreen
 @Composable
 fun GastosNavHost(
     navController: NavHostController,
+    pagerState: PagerState,
+    onSelectTab: (TopLevelDestination) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
         navController = navController,
-        startDestination = TopLevelDestination.startDestination.route,
+        startDestination = MainTabsRoute,
         modifier = modifier,
     ) {
-        composable<DashboardRoute> {
-            DashboardScreen(
-                onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
-                onScanReceiptClick = { navController.navigate(ReceiptScannerRoute) },
-                onOpenWalletsClick = { navController.navigate(WalletsRoute) },
-                onOpenCategoriesClick = { navController.navigate(CategoriesRoute) },
-                onOpenSavingsClick = { navController.navigate(SavingsRoute) },
-                onOpenRecurringClick = { navController.navigate(RecurringRoute) },
-                onOpenBudgetsClick = { navController.navigateToTopLevel(TopLevelDestination.BUDGETS) },
-                onOpenTrashClick = { navController.navigate(TrashRoute) },
-                onSeeAllTransactionsClick = { navController.navigateToTopLevel(TopLevelDestination.TRANSACTIONS) },
-                onTransactionClick = { id -> navController.navigate(TransactionDetailRoute(id)) },
-                onSavingsGoalClick = { id -> navController.navigate(SavingsGoalDetailRoute(id)) },
-            )
-        }
-        composable<TransactionsRoute> {
-            TransactionsScreen(
-                onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
-                onScanReceiptClick = { navController.navigate(ReceiptScannerRoute) },
-                onTransactionClick = { id -> navController.navigate(TransactionDetailRoute(id)) },
-                onOpenTrashClick = { navController.navigate(TrashRoute) },
-            )
-        }
-        composable<ReportsRoute> { ReportsScreen() }
-        composable<BudgetsRoute> {
-            BudgetsScreen(
-                onOpenSavingsClick = { navController.navigate(SavingsRoute) },
-            )
-        }
-        composable<SettingsRoute> {
-            SettingsScreen(
-                onOpenBackupClick = { navController.navigate(BackupRoute) },
-            )
+        composable<MainTabsRoute> {
+            HorizontalPager(
+                state = pagerState,
+                beyondViewportPageCount = 1,
+                modifier = Modifier.fillMaxSize(),
+            ) { page ->
+                when (TopLevelDestination.entries[page]) {
+                    TopLevelDestination.DASHBOARD -> DashboardScreen(
+                        onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
+                        onScanReceiptClick = { navController.navigate(ReceiptScannerRoute) },
+                        onOpenWalletsClick = { navController.navigate(WalletsRoute) },
+                        onOpenCategoriesClick = { navController.navigate(CategoriesRoute) },
+                        onOpenSavingsClick = { navController.navigate(SavingsRoute) },
+                        onOpenRecurringClick = { navController.navigate(RecurringRoute) },
+                        onOpenBudgetsClick = { onSelectTab(TopLevelDestination.BUDGETS) },
+                        onOpenTrashClick = { navController.navigate(TrashRoute) },
+                        onSeeAllTransactionsClick = { onSelectTab(TopLevelDestination.TRANSACTIONS) },
+                        onTransactionClick = { id -> navController.navigate(TransactionDetailRoute(id)) },
+                        onSavingsGoalClick = { id -> navController.navigate(SavingsGoalDetailRoute(id)) },
+                    )
+
+                    TopLevelDestination.TRANSACTIONS -> TransactionsScreen(
+                        onAddTransactionClick = { navController.navigate(TransactionEditorRoute()) },
+                        onScanReceiptClick = { navController.navigate(ReceiptScannerRoute) },
+                        onTransactionClick = { id -> navController.navigate(TransactionDetailRoute(id)) },
+                        onOpenTrashClick = { navController.navigate(TrashRoute) },
+                    )
+
+                    TopLevelDestination.REPORTS -> ReportsScreen()
+
+                    TopLevelDestination.BUDGETS -> BudgetsScreen(
+                        onOpenSavingsClick = { navController.navigate(SavingsRoute) },
+                    )
+
+                    TopLevelDestination.SETTINGS -> SettingsScreen(
+                        onOpenBackupClick = { navController.navigate(BackupRoute) },
+                    )
+                }
+            }
         }
 
         composable<WalletsRoute> {

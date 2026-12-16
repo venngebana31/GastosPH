@@ -1,9 +1,12 @@
 package com.gastosph.app.presentation.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
@@ -11,12 +14,12 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gastosph.app.core.designsystem.theme.GastosTheme
+import kotlinx.coroutines.launch
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,29 +31,40 @@ class GastosPhRootTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun bottomBarNavigatesBetweenAllTopLevelDestinations() {
+    fun bottomBarAndHorizontalSwipeNavigateBetweenAllTopLevelDestinations() {
         composeRule.setContent {
             GastosTheme {
-                val navController = rememberNavController()
-                val backStack by navController.currentBackStackEntryAsState()
+                val pagerState = rememberPagerState(
+                    initialPage = TopLevelDestination.startDestination.ordinal,
+                    pageCount = { TopLevelDestination.entries.size },
+                )
+                val scope = rememberCoroutineScope()
+
                 Scaffold(
                     bottomBar = {
                         GastosBottomBar(
-                            currentDestination = backStack?.destination,
-                            onNavigate = { navController.navigateToTopLevel(it) },
+                            selectedDestination = TopLevelDestination.entries[pagerState.currentPage],
+                            onNavigate = { destination ->
+                                scope.launch { pagerState.animateScrollToPage(destination.ordinal) }
+                            },
                         )
                     },
                 ) { padding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = TopLevelDestination.startDestination.route,
-                        modifier = Modifier.padding(padding),
-                    ) {
-                        composable<DashboardRoute> { Box(Modifier.testTag("screen_dashboard")) }
-                        composable<TransactionsRoute> { Box(Modifier.testTag("screen_transactions")) }
-                        composable<ReportsRoute> { Box(Modifier.testTag("screen_reports")) }
-                        composable<BudgetsRoute> { Box(Modifier.testTag("screen_budgets")) }
-                        composable<SettingsRoute> { Box(Modifier.testTag("screen_settings")) }
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .testTag("main_tabs_pager"),
+                    ) { page ->
+                        val screenTag = when (TopLevelDestination.entries[page]) {
+                            TopLevelDestination.DASHBOARD -> "screen_dashboard"
+                            TopLevelDestination.TRANSACTIONS -> "screen_transactions"
+                            TopLevelDestination.REPORTS -> "screen_reports"
+                            TopLevelDestination.BUDGETS -> "screen_budgets"
+                            TopLevelDestination.SETTINGS -> "screen_settings"
+                        }
+                        Box(Modifier.fillMaxSize().testTag(screenTag))
                     }
                 }
             }
@@ -59,6 +73,19 @@ class GastosPhRootTest {
         composeRule.onNodeWithTag("screen_dashboard").assertIsDisplayed()
         composeRule.onNodeWithTag("nav_dashboard").assertIsSelected()
 
+        // Swipe left moves Dashboard -> Transactions -> Reports
+        composeRule.onNodeWithTag("main_tabs_pager").performTouchInput { swipeLeft() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("screen_transactions").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_transactions").assertIsSelected()
+
+        // Swipe right moves Transactions -> Dashboard
+        composeRule.onNodeWithTag("main_tabs_pager").performTouchInput { swipeRight() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("screen_dashboard").assertIsDisplayed()
+        composeRule.onNodeWithTag("nav_dashboard").assertIsSelected()
+
+        // Bottom bar clicks still jump directly to any destination
         val screens = mapOf(
             "nav_transactions" to "screen_transactions",
             "nav_reports" to "screen_reports",
@@ -68,6 +95,7 @@ class GastosPhRootTest {
         )
         screens.forEach { (navTag, screenTag) ->
             composeRule.onNodeWithTag(navTag).performClick()
+            composeRule.waitForIdle()
             composeRule.onNodeWithTag(screenTag).assertIsDisplayed()
             composeRule.onNodeWithTag(navTag).assertIsSelected()
         }

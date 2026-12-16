@@ -4,6 +4,10 @@ import kotlinx.serialization.Serializable
 
 // Type-safe Navigation Compose routes for top-level destinations (spec §13.3).
 
+/** Container route hosting the swipeable HorizontalPager of all 5 top-level tabs. */
+@Serializable
+data object MainTabsRoute
+
 @Serializable
 data object DashboardRoute
 
